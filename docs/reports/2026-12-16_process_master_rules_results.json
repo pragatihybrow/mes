@@ -1,0 +1,1087 @@
+{
+ "rules": [
+  {
+   "rule": "PM-01",
+   "title": "Item must exist",
+   "checks": 26347,
+   "passed": 26347,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "missing_item"
+     },
+     "expected": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__N00050000005')",
+     "actual": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__N00050000005')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "missing_item"
+     },
+     "expected": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__NACLS0000002')",
+     "actual": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__NACLS0000002')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route": ""
+     },
+     "expected": "('err', 'CHILD_CODE_REQUIRED')",
+     "actual": "('err', 'CHILD_CODE_REQUIRED')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route": "__NO_SUCH_ITEM__"
+     },
+     "expected": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__')",
+     "actual": "('err', 'ITEM_NOT_FOUND: __NO_SUCH_ITEM__')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-02",
+   "title": "step_no > 0",
+   "checks": 26344,
+   "passed": 26344,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "step_zero"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: N00050000005 / 0')",
+     "actual": "('err', 'INVALID_MASTER_STEP: N00050000005 / 0')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "step_negative"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: N00050000005 / -1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: N00050000005 / -1')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "step_zero"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 0')",
+     "actual": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 0')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "step_negative"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / -1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / -1')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-03",
+   "title": "step_no unique",
+   "checks": 8325,
+   "passed": 8325,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "step_duplicate"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 1')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-04",
+   "title": "Name non-blank, <= 100 chars",
+   "checks": 65860,
+   "passed": 65860,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "name_blank"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "name_spaces"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "name_101"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: N00050000005 / 1')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "name_100"
+     },
+     "expected": "('ok', ((1, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'),))",
+     "actual": "('ok', ((1, 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX'),))",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "name_padded"
+     },
+     "expected": "('ok', ((1, 'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY'),))",
+     "actual": "('ok', ((1, 'YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY'),))",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "name_blank"
+     },
+     "expected": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 1')",
+     "actual": "('err', 'INVALID_MASTER_STEP: NACLS0000002 / 1')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-05",
+   "title": "Empty route rejected, no default",
+   "checks": 13672,
+   "passed": 13672,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "empty_route"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000005')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000005')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "empty_route"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000002')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000002')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route (item without route)": "N00050000008"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000008')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000008')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route (item without route)": "N00050000019"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000019')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: N00050000019')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route (item without route)": "NACLS0000005"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000005')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000005')",
+     "pass": true
+    },
+    {
+     "input": {
+      "load_master_route (item without route)": "NACLS0000007"
+     },
+     "expected": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000007')",
+     "actual": "('err', 'PROCESS_ROUTE_NOT_FOUND: NACLS0000007')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-06",
+   "title": "Repeats allowed and preserved",
+   "checks": 13172,
+   "passed": 13172,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "N00050000005",
+      "mutation": "base"
+     },
+     "expected": "('ok', ((1, 'Assembly'),))",
+     "actual": "('ok', ((1, 'Assembly'),))",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACLS0000002",
+      "mutation": "base"
+     },
+     "expected": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Finish Operation'), (4, 'Drilling & Tapping'), (5, 'Heat Treatment'), (6, 'Blackening'), (7, 'ID Grinding'...",
+     "actual": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Finish Operation'), (4, 'Drilling & Tapping'), (5, 'Heat Treatment'), (6, 'Blackening'), (7, 'ID Grinding'...",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-07",
+   "title": "route_position, explicit occurrence for repeats",
+   "checks": 561071,
+   "passed": 561071,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "None"
+     },
+     "expected": "('err', 'AMBIGUOUS_PROCESS_OCCURRENCE: VMC')",
+     "actual": "('err', 'AMBIGUOUS_PROCESS_OCCURRENCE: VMC')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "0"
+     },
+     "expected": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "actual": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "3"
+     },
+     "expected": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "actual": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "True"
+     },
+     "expected": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "actual": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "'1'"
+     },
+     "expected": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "actual": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "pass": true
+    },
+    {
+     "input": {
+      "route": "NACPL0000005",
+      "name": "VMC",
+      "occurrence": "1.0"
+     },
+     "expected": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "actual": "('err', 'INVALID_PROCESS_OCCURRENCE')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-08",
+   "title": "Master resolved via job_cards.child_code",
+   "checks": 9,
+   "passed": 9,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "job_card_no": "0000119362"
+     },
+     "expected": "('ok', ((1, 'CNC Machining 1st Side'), (2, 'CNC Machining 2nd Side'), (3, 'Slitting'), (4, 'CNC Machining 1st Side'), (5, 'CNC Machining 2nd Side'), (6, 'Sli...",
+     "actual": "('ok', ((1, 'CNC Machining 1st Side'), (2, 'CNC Machining 2nd Side'), (3, 'Slitting'), (4, 'CNC Machining 1st Side'), (5, 'CNC Machining 2nd Side'), (6, 'Sli...",
+     "pass": true
+    },
+    {
+     "input": {
+      "job_card_no": "0000118048"
+     },
+     "expected": "('ok', ((1, 'Electroless Nickle Plating'), (2, 'Forging'), (3, 'Rough Turning'), (4, 'Heat Treatment'), (5, 'CNC Machining 1st Side'), (6, 'CNC Machining 2nd...",
+     "actual": "('ok', ((1, 'Electroless Nickle Plating'), (2, 'Forging'), (3, 'Rough Turning'), (4, 'Heat Treatment'), (5, 'CNC Machining 1st Side'), (6, 'CNC Machining 2nd...",
+     "pass": true
+    },
+    {
+     "input": {
+      "job_card_no": "0000112646"
+     },
+     "expected": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Heat Treatment'), (4, 'Keyway'), (5, 'ID Grinding'), (6, 'OD Grinding')))",
+     "actual": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Heat Treatment'), (4, 'Keyway'), (5, 'ID Grinding'), (6, 'OD Grinding')))",
+     "pass": true
+    },
+    {
+     "input": {
+      "job_card_no": "0000112615"
+     },
+     "expected": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Drilling & Tapping'), (4, 'Heat Treatment'), (5, 'Keyway'), (6, 'ID Grinding'), (7, 'OD Grinding'), (8, 'I...",
+     "actual": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Drilling & Tapping'), (4, 'Heat Treatment'), (5, 'Keyway'), (6, 'ID Grinding'), (7, 'OD Grinding'), (8, 'I...",
+     "pass": true
+    },
+    {
+     "input": {
+      "job_card_no": "0000112534"
+     },
+     "expected": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Heat Treatment')))",
+     "actual": "('ok', ((1, 'Cutting'), (2, 'Rough Turning'), (3, 'Heat Treatment')))",
+     "pass": true
+    },
+    {
+     "input": {
+      "job_card_no": "0000112398"
+     },
+     "expected": "('ok', ((1, 'Cutting'), (2, 'Forging'), (3, 'Rough Turning'), (4, 'Drilling & Tapping'), (5, 'Heat Treatment'), (6, 'Welding'), (7, 'Milling'), (8, 'ID Grind...",
+     "actual": "('ok', ((1, 'Cutting'), (2, 'Forging'), (3, 'Rough Turning'), (4, 'Drilling & Tapping'), (5, 'Heat Treatment'), (6, 'Welding'), (7, 'Milling'), (8, 'ID Grind...",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-09",
+   "title": "validate(): non-empty sequence, names non-blank <= 100",
+   "checks": 79059,
+   "passed": 79059,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "names": []
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": []
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": "Drilling"
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": null
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": 5
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": "{'Drilling'}"
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-09+14",
+   "title": "edit path: validate, rename, validate (sync l.173)",
+   "checks": 35063,
+   "passed": 35063,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "names": []
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": []
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": "Drilling"
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": null
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": 5
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": "{'Drilling'}"
+     },
+     "expected": "('err', 'A nonempty Process Master route is required.')",
+     "actual": "('err', 'A nonempty Process Master route is required.')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-10",
+   "title": "validate(): strict-key identity clash or blank key",
+   "checks": 30547,
+   "passed": 30547,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "names": [
+       "CNC-Turning",
+       "CNC Turning"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": [
+       "Ø Turning",
+       "Dia Turning"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": [
+       "ø turning",
+       "Dia-Turning"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": [
+       "Øturning",
+       "diaturning"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": [
+       "---"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    },
+    {
+     "input": {
+      "names": [
+       "-",
+       "Drilling"
+      ]
+     },
+     "expected": "('err', 'Invalid or ambiguous process name.')",
+     "actual": "('err', 'Invalid or ambiguous process name.')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-11",
+   "title": "process_key whitespace + casefold",
+   "checks": 49081,
+   "passed": 49081,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "value": ""
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": null
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": 0
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": 12
+     },
+     "expected": "('ok', '12')",
+     "actual": "('ok', '12')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "  "
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "\t\n"
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-12",
+   "title": "process_key alias map",
+   "checks": 7,
+   "passed": 7,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "value": "RM"
+     },
+     "expected": "('ok', 'raw material')",
+     "actual": "('ok', 'raw material')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": " rm "
+     },
+     "expected": "('ok', 'raw material')",
+     "actual": "('ok', 'raw material')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "rawmat"
+     },
+     "expected": "('ok', 'raw material')",
+     "actual": "('ok', 'raw material')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "RAWMATERIAL"
+     },
+     "expected": "('ok', 'raw material')",
+     "actual": "('ok', 'raw material')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "QC"
+     },
+     "expected": "('ok', 'quality check')",
+     "actual": "('ok', 'quality check')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "QualityCheck"
+     },
+     "expected": "('ok', 'quality check')",
+     "actual": "('ok', 'quality check')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-13",
+   "title": "key(): strict ledger key",
+   "checks": 105,
+   "passed": 105,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "value": "Ø-Turning  2"
+     },
+     "expected": "('ok', 'diaturning2')",
+     "actual": "('ok', 'diaturning2')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "ØD Grinding"
+     },
+     "expected": "('ok', 'diadgrinding')",
+     "actual": "('ok', 'diadgrinding')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "１２"
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "²"
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": null
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-14",
+   "title": "incoming_process_name canonical rename",
+   "checks": 49088,
+   "passed": 49088,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "value": ""
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": null
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": 0
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": 12
+     },
+     "expected": "('ok', '12')",
+     "actual": "('ok', '12')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "  "
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    },
+    {
+     "input": {
+      "value": "\t\n"
+     },
+     "expected": "('ok', '')",
+     "actual": "('ok', '')",
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-16",
+   "title": "Process identity lookup (Flask sync l.223-226)",
+   "checks": 940,
+   "passed": 940,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "lookup": "Analing"
+     },
+     "expected": [
+      "id",
+      1
+     ],
+     "actual": [
+      "id",
+      1
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "lookup": "FORGING"
+     },
+     "expected": [
+      "id",
+      26
+     ],
+     "actual": [
+      "id",
+      26
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "lookup": "Førging"
+     },
+     "expected": [
+      "err",
+      "Ambiguous process identity: Førging"
+     ],
+     "actual": [
+      "err",
+      "Ambiguous process identity: Førging"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "lookup": "Raw  Material"
+     },
+     "expected": [
+      "insert",
+      "Raw  Material"
+     ],
+     "actual": [
+      "insert",
+      "Raw  Material"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "lookup": "cnc machining"
+     },
+     "expected": [
+      "insert",
+      "cnc machining"
+     ],
+     "actual": [
+      "insert",
+      "cnc machining"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "lookup": "rm"
+     },
+     "expected": [
+      "insert",
+      "rm"
+     ],
+     "actual": [
+      "insert",
+      "rm"
+     ],
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "PM-17",
+   "title": "Create process when no match (Frappe only, rolled back)",
+   "checks": 8,
+   "passed": 8,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "route": [
+       "Analing",
+       "__PM17 New Process__",
+       "cnc machining"
+      ],
+      "step": "names after l.173"
+     },
+     "expected": [
+      "Analing",
+      "__PM17 New Process__",
+      "Finish Operation"
+     ],
+     "actual": [
+      "Analing",
+      "__PM17 New Process__",
+      "Finish Operation"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "route": [
+       "Analing",
+       "__PM17 New Process__",
+       "cnc machining"
+      ],
+      "step": "Flask decisions (insert/id) vs Frappe"
+     },
+     "expected": [
+      "id",
+      "insert",
+      "id"
+     ],
+     "actual": [
+      "id",
+      "insert",
+      "id"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "created record": "__PM17 New Process__"
+     },
+     "expected": {
+      "process_name": "__PM17 New Process__",
+      "legacy_id": 0,
+      "default_days": 0
+     },
+     "actual": {
+      "process_name": "__PM17 New Process__",
+      "legacy_id": 0,
+      "default_days": 0
+     },
+     "pass": true
+    },
+    {
+     "input": {
+      "inserts in this transaction": [
+       "Analing",
+       "__PM17 New Process__",
+       "cnc machining"
+      ]
+     },
+     "expected": 1,
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "input": {
+      "second save, other casing": "__pm17 NEW process__"
+     },
+     "expected": [
+      "ok",
+      [
+       [
+        "__pm17 NEW process__"
+       ],
+       [
+        "__PM17 New Process__"
+       ]
+      ]
+     ],
+     "actual": [
+      "ok",
+      [
+       [
+        "__pm17 NEW process__"
+       ],
+       [
+        "__PM17 New Process__"
+       ]
+      ]
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "ambiguous name never inserts": "Førging"
+     },
+     "expected": [
+      "err",
+      "Ambiguous process identity: Førging"
+     ],
+     "actual": [
+      "err",
+      "Ambiguous process identity: Førging"
+     ],
+     "pass": true
+    }
+   ],
+   "failures": []
+  },
+  {
+   "rule": "SAVE",
+   "title": "Controller runs on real save",
+   "checks": 3,
+   "passed": 3,
+   "failed": 0,
+   "examples": [
+    {
+     "input": {
+      "save unchanged": "NACLS0000002"
+     },
+     "expected": "ok",
+     "actual": "ok",
+     "pass": true
+    },
+    {
+     "input": {
+      "save duplicate step_no": "NACLS0000002"
+     },
+     "expected": [
+      "err",
+      "INVALID_MASTER_STEP: NACLS0000002 / 1"
+     ],
+     "actual": [
+      "err",
+      "INVALID_MASTER_STEP: NACLS0000002 / 1"
+     ],
+     "pass": true
+    },
+    {
+     "input": {
+      "save step_no 0": "NACLS0000002"
+     },
+     "expected": [
+      "err",
+      "INVALID_MASTER_STEP: NACLS0000002 / 0"
+     ],
+     "actual": [
+      "err",
+      "INVALID_MASTER_STEP: NACLS0000002 / 0"
+     ],
+     "pass": true
+    }
+   ],
+   "failures": []
+  }
+ ],
+ "routes_tested": 13172,
+ "routes_with_repeats": 293,
+ "pm09_10_rejected_routes": [],
+ "pm09_10_rejected_count": 0,
+ "strict_key_collisions_among_processes": {},
+ "source_parity": {
+  "source_route_items": 13197,
+  "source_rows": 49072,
+  "codes_compared": 13197,
+  "same": 13197,
+  "differ": 0,
+  "flask_outcomes": {
+   "ok ": 13172,
+   "err ITEM_NOT_FOUND": 25
+  },
+  "diffs": []
+ }
+}

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MES migration: Flask vs Frappe comparison</title>
+<style>
+*{box-sizing:border-box}
+html{background:#f6f4ef}
+body{margin:0 auto;max-width:960px;padding:48px 32px 64px;color:#2b2a27;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+ font-size:17px;line-height:1.5}
+header{border-bottom:2px solid #2b2a27;padding-bottom:16px;margin-bottom:40px}
+h1{font-size:30px;font-weight:650;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:21px;font-weight:650;margin:48px 0 16px}
+.sub{color:#77736b}
+.small{font-size:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2ded5;border-radius:10px;overflow:hidden}
+th,td{padding:12px 16px;text-align:left;border-bottom:1px solid #ece9e2}
+tr:last-child td{border-bottom:0}
+th{font-size:13px;font-weight:600;color:#77736b;text-transform:uppercase;letter-spacing:.05em;background:#faf9f6}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.note{margin:10px 2px 0;font-size:14px;color:#77736b}
+.card{background:#fff;border:1px solid #e2ded5;border-radius:10px;padding:20px 24px;margin:0 0 16px;break-inside:avoid}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.title{font-weight:650}
+.pill{flex:none;display:inline-block;padding:3px 12px;border-radius:999px;font-size:14px;font-weight:600;white-space:nowrap}
+.pill.match{background:#e2f0e4;color:#1d6531}
+.pill.differ{background:#f7e0dc;color:#9f2a1c}
+.pill.neutral{background:#ebe9e4;color:#5f5b54}
+.pill.explained{background:#faecd2;color:#86560a}
+td.why{font-size:15px;color:#5f5b54}
+.rule{margin:14px 0 0;padding:8px 14px;background:#f8f7f3;border-left:3px solid #cfcac0;
+ border-radius:0 6px 6px 0;font-size:15px;color:#5f5b54}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}
+.label{font-size:12px;font-weight:600;color:#8a867d;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+ol{margin:0;padding-left:1.6em}
+li{padding:1px 0}
+.val{margin:0;white-space:pre-wrap;word-break:break-word}
+.dash{color:#a9a59c}
+footer{margin-top:32px;padding-top:14px;border-top:1px solid #e2ded5;color:#5f5b54}
+@media (max-width:640px){
+ body{padding:28px 16px 40px;font-size:16px}
+ h1{font-size:24px}
+ .cols{grid-template-columns:1fr;gap:14px}
+ th,td{padding:10px}
+}
+@media print{
+ html,body{background:#fff}
+ body{padding:0;max-width:none}
+ .pill{border:1px solid currentColor}
+}
+</style></head><body>
+<header><h1>MES migration: Flask vs Frappe comparison</h1>
+<div class="sub">Process Master &middot; 17 December 2026 &middot; site frontend</div></header>
+<h2>Record counts</h2>
+<table><thead><tr><th>What</th><th class="num">Flask (MySQL)</th><th class="num">Frappe (MariaDB)</th><th>Result</th><th>Why</th></tr></thead><tbody>
+<tr><td>Processes</td><td class="num">65</td><td class="num">65</td><td><span class="pill match">Match</span></td><td class="why"></td></tr>
+<tr><td>Items</td><td class="num">19,613</td><td class="num">19,613</td><td><span class="pill match">Match</span></td><td class="why"></td></tr>
+<tr><td>Routes</td><td class="num">13,197</td><td class="num">13,172</td><td><span class="pill explained">Explained</span></td><td class="why">25 item codes have a route but no item record. Flask rejects the same 25.</td></tr>
+<tr><td>Route steps</td><td class="num">49,072</td><td class="num">48,993</td><td><span class="pill explained">Explained</span></td><td class="why">These 79 steps belong to the 25 item codes with no item record.</td></tr>
+</tbody></table>
+<p class="note">The 79 route steps not in Frappe belong to 25 item codes that have a route in Flask but no item record. Flask itself rejects those same 25 routes (&ldquo;item not found&rdquo;), so they were not migrated.</p>
+<h2>Route comparison</h2>
+<section class="card"><div class="head"><div><div class="title">NAINR0000535</div><div class="sub">Inner Ring of N250 - 15 x 23 x 30</div></div><span class="pill match">Match</span></div><div class="cols"><div><div class="label">Flask</div><ol><li>CNC Machining 1st Side</li><li>CNC Machining 2nd Side</li><li>Slitting</li><li>CNC Machining 1st Side</li><li>CNC Machining 2nd Side</li><li>Slitting</li></ol></div><div><div class="label">Frappe</div><ol><li>CNC Machining 1st Side</li><li>CNC Machining 2nd Side</li><li>Slitting</li><li>CNC Machining 1st Side</li><li>CNC Machining 2nd Side</li><li>Slitting</li></ol></div></div></section>
+<h2>Test cases</h2>
+<section class="card"><div class="head"><div><div class="title">TC-01 &middot; Two steps with the same number</div><div class="sub">A user edits a route and accidentally numbers two steps as step 1.</div></div><span class="pill neutral">Not run</span></div><div class="rule">PM-03: no two steps in one route may share a step number.</div><div class="cols"><div><div class="label">Flask</div><p class="val dash">&mdash;</p></div><div><div class="label">Frappe</div><p class="val dash">&mdash;</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-02 &middot; Route with no steps</div><div class="sub">A user deletes every step from a route and saves it.</div></div><span class="pill match">Match</span></div><div class="rule">PM-05: a route must have at least one step, and the system never fills in a default route.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: A nonempty Process Master route is required.</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): A nonempty Process Master route is required.</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-03 &middot; Step numbered zero</div><div class="sub">A user sets the first step&#x27;s number to 0.</div></div><span class="pill neutral">Not run</span></div><div class="rule">PM-02: a step number must be greater than zero.</div><div class="cols"><div><div class="label">Flask</div><p class="val dash">&mdash;</p></div><div><div class="label">Frappe</div><p class="val dash">&mdash;</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-04 &middot; Step name left blank</div><div class="sub">A user clears the name of one step and saves.</div></div><span class="pill match">Match</span></div><div class="rule">PM-04: a step name cannot be blank.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: Invalid process name (blank or longer than 100 characters).</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): Invalid process name (blank or longer than 100 characters).</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-05 &middot; Step name too long</div><div class="sub">A user pastes a very long description into a step name.</div></div><span class="pill match">Match</span></div><div class="rule">PM-04: a step name cannot exceed 100 characters.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: Invalid process name (blank or longer than 100 characters).</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): Invalid process name (blank or longer than 100 characters).</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-06 &middot; Route for an item that does not exist</div><div class="sub">A user saves a route against an item code that is not in the item list.</div></div><span class="pill match">Match</span></div><div class="rule">PM-01: the item must exist before a route can be saved for it.</div><div class="cols"><div><div class="label">Flask</div><p class="val">404, rejected: Item not found</p></div><div><div class="label">Frappe</div><p class="val">Rejected (LinkValidationError): Could not find Item: NOSUCHITEM0001</p></div></div><p class="note">Same outcome, different wording: Frappe&#x27;s own link check rejects the unknown item before the route rules run. Flask answers 404, Frappe raises a validation error.</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-07 &middot; Same process used twice</div><div class="sub">A user builds a route where Slitting appears at step 3 and again at step 6.</div></div><span class="pill match">Match</span></div><div class="rule">PM-06: a process may repeat in one route, and both occurrences are kept.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, route not changed, no new process</p></div><div><div class="label">Frappe</div><p class="val">Accepted, route not changed, no new process</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-08 &middot; Two names that mean the same thing</div><div class="sub">A user adds both CNC Turning and CNC-Turning to one route.</div></div><span class="pill match">Match</span></div><div class="rule">PM-10: spaces and punctuation are stripped before names are compared, so these clash.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: Invalid or ambiguous process name.</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): Invalid or ambiguous process name.</p></div></div><p class="note">CNC Turning placed at step 3 and CNC-Turning at step 6.</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-09 &middot; Name made only of punctuation</div><div class="sub">A user types --- as a step name.</div></div><span class="pill match">Match</span></div><div class="rule">PM-10: a name that reduces to nothing once punctuation is stripped is refused.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: Invalid or ambiguous process name.</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): Invalid or ambiguous process name.</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-10 &middot; Extra spaces around a name</div><div class="sub">A user pastes a name with spaces before and after it.</div></div><span class="pill match">Match</span></div><div class="rule">PM-09: spaces at the start and end are removed before the name is stored.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, route not changed, no new process</p></div><div><div class="label">Frappe</div><p class="val">Accepted, route not changed, no new process</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-11 &middot; Typing CNC Machining</div><div class="sub">A user types cnc machining as a step name.</div></div><span class="pill match">Match</span></div><div class="rule">PM-14: on save, CNC Machining is renamed to Finish Operation.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, stored as Finish Operation, no new process</p></div><div><div class="label">Frappe</div><p class="val">Accepted, stored as Finish Operation, no new process</p></div></div><p class="note">In Frappe the rename happens in the edit-path helper (resolve_route_processes), as in Flask&#x27;s edit API. Saving a route document directly does not rename (open question Q2).</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-12 &middot; The misspelt 2st Side</div><div class="sub">A user types CNC Machining 2st Side, the misspelling already in the process list.</div></div><span class="pill match">Match</span></div><div class="rule">PM-14: on save, it is corrected to CNC Machining 2nd Side.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, stored as CNC Machining 2nd Side, no new process</p></div><div><div class="label">Frappe</div><p class="val">Accepted, stored as CNC Machining 2nd Side, no new process</p></div></div><p class="note">As TC-11: the rename is applied by the edit-path helper, not by a direct document save.</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-13 &middot; Typing RM instead of Raw Material</div><div class="sub">A user types the short form RM as a step name and saves.</div></div><span class="pill match">Match</span></div><div class="rule">PM-12, PM-16, PM-17: RM means Raw Material when compared, but is looked up as written. If nothing matches, a new process is created.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, stored as RM, new process RM created</p></div><div><div class="label">Frappe</div><p class="val">Accepted, stored as RM, new process RM created</p></div></div><p class="note">Matches Flask, including Flask&#x27;s behaviour of creating RM beside Raw Material (open question Q1).</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-14 &middot; Typing a name in capitals</div><div class="sub">A user types FORGING instead of Forging.</div></div><span class="pill match">Match</span></div><div class="rule">PM-16: the lookup ignores capitals and extra spaces, so the existing process is found.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, stored as Forging, no new process</p></div><div><div class="label">Frappe</div><p class="val">Accepted, stored as Forging, no new process</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-15 &middot; A genuinely new process</div><div class="sub">A user adds a process the factory has never used before.</div></div><span class="pill match">Match</span></div><div class="rule">PM-17: if no process matches the name, a new one is created.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted, stored as Laser Marking, new process Laser Marking created</p></div><div><div class="label">Frappe</div><p class="val">Accepted, stored as Laser Marking, new process Laser Marking created</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-16 &middot; Name with a slashed o</div><div class="sub">A user types Forging with a slashed o instead of a plain o.</div></div><span class="pill match">Match</span></div><div class="rule">PM-16: the database treats the two letters as the same, so this clashes with Forging.</div><div class="cols"><div><div class="label">Flask</div><p class="val">409, rejected: Ambiguous process identity: Førging</p></div><div><div class="label">Frappe</div><p class="val">Rejected (RouteError): Ambiguous process identity: Førging</p></div></div></section>
+<section class="card"><div class="head"><div><div class="title">TC-17 &middot; Saving a route twice without changing it</div><div class="sub">A user opens a route, changes nothing, and saves.</div></div><span class="pill differ">Differ</span></div><div class="rule">PM-06: saving an unchanged route changes nothing and causes no error.</div><div class="cols"><div><div class="label">Flask</div><p class="val">200, accepted both 2 saves, route not changed, no new process, 1 audit row per save</p></div><div><div class="label">Frappe</div><p class="val">Accepted all 2 saves, route not changed, no new process, audit rows per save: 0, 0</p></div></div><p class="note">Differs from Flask: audit rows per save [0, 0], Flask 1 each. Flask writes its audit trail from two places: routes/process_master.py (_central_pm_update_item) writes an UPDATE_ITEM row with the user&#x27;s remark on every save, and process_route_sync.py writes CENTRAL_ROUTE_SYNC_V1 only when the route changed. So an unchanged save leaves one row and a changed save leaves two. Frappe&#x27;s change history (Version records) is written only when something changed, so an unchanged save leaves none. Required: the future Frappe edit endpoint must write an audit record with the user&#x27;s remark on every save, including saves that change nothing, to match Flask (PM-66).</p></section>
+<section class="card"><div class="head"><div><div class="title">TC-18 &middot; Step numbers with a gap</div><div class="sub">A user numbers steps 1, 2 and 5, leaving a gap.</div></div><span class="pill neutral">Not run</span></div><div class="rule">PM-02 and PM-03 require positive and unique numbers only. Gaps are allowed.</div><div class="cols"><div><div class="label">Flask</div><p class="val dash">&mdash;</p></div><div><div class="label">Frappe</div><p class="val dash">&mdash;</p></div></div></section>
+<footer>14 of 18 test cases passing.</footer>
+</body></html>

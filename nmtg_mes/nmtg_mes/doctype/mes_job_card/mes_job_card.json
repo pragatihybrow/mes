@@ -1,0 +1,162 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "field:job_card_no",
+ "creation": "2026-12-16 10:31:58.178861",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "job_card_no",
+  "child_code",
+  "parent_code",
+  "assembly_name",
+  "so_no",
+  "work_order_no",
+  "customer_name",
+  "so_date",
+  "job_card_date",
+  "work_order_date",
+  "wo_delivery_date",
+  "so_delivery_date",
+  "final_status",
+  "erp_status",
+  "so_report_qty",
+  "so_date_csv_verified",
+  "legacy_id",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "job_card_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Card No",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "child_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Child Code",
+   "options": "MES Item"
+  },
+  {
+   "fieldname": "parent_code",
+   "fieldtype": "Data",
+   "label": "Parent Code"
+  },
+  {
+   "fieldname": "assembly_name",
+   "fieldtype": "Small Text",
+   "label": "Assembly Name"
+  },
+  {
+   "fieldname": "so_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SO No"
+  },
+  {
+   "fieldname": "work_order_no",
+   "fieldtype": "Data",
+   "label": "Work Order No"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name"
+  },
+  {
+   "fieldname": "so_date",
+   "fieldtype": "Date",
+   "label": "SO Date"
+  },
+  {
+   "fieldname": "job_card_date",
+   "fieldtype": "Date",
+   "label": "Job Card Date"
+  },
+  {
+   "fieldname": "work_order_date",
+   "fieldtype": "Date",
+   "label": "Work Order Date"
+  },
+  {
+   "fieldname": "wo_delivery_date",
+   "fieldtype": "Date",
+   "label": "WO Delivery Date"
+  },
+  {
+   "fieldname": "so_delivery_date",
+   "fieldtype": "Date",
+   "label": "SO Delivery Date"
+  },
+  {
+   "fieldname": "final_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Final Status"
+  },
+  {
+   "fieldname": "erp_status",
+   "fieldtype": "Data",
+   "label": "ERP Status"
+  },
+  {
+   "fieldname": "so_report_qty",
+   "fieldtype": "Int",
+   "label": "SO Report Qty"
+  },
+  {
+   "default": "0",
+   "fieldname": "so_date_csv_verified",
+   "fieldtype": "Check",
+   "label": "SO Date CSV Verified"
+  },
+  {
+   "fieldname": "legacy_id",
+   "fieldtype": "Int",
+   "label": "Legacy ID (job_cards.id)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "MES Job Card Item"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-16 10:31:58.178861",
+ "modified_by": "Administrator",
+ "module": "NMTG MES",
+ "name": "MES Job Card",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

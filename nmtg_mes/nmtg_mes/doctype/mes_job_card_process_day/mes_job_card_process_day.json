@@ -1,0 +1,143 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-17 11:08:16.706282",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "job_card",
+  "process_name",
+  "days",
+  "is_completed",
+  "lead_date",
+  "end_date",
+  "in_time",
+  "out_time",
+  "actual_days",
+  "is_subcontract",
+  "vendor_name",
+  "subcontract_lead_days",
+  "subcontract_start_date",
+  "subcontract_expected_date",
+  "legacy_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "job_card",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Job Card",
+   "options": "MES Job Card",
+   "reqd": 1
+  },
+  {
+   "fieldname": "process_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Process Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Days"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_completed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Completed"
+  },
+  {
+   "fieldname": "lead_date",
+   "fieldtype": "Date",
+   "label": "Lead Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "in_time",
+   "fieldtype": "Datetime",
+   "label": "In Time"
+  },
+  {
+   "fieldname": "out_time",
+   "fieldtype": "Datetime",
+   "label": "Out Time"
+  },
+  {
+   "fieldname": "actual_days",
+   "fieldtype": "Int",
+   "label": "Actual Days"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_subcontract",
+   "fieldtype": "Check",
+   "label": "Is Subcontract"
+  },
+  {
+   "fieldname": "vendor_name",
+   "fieldtype": "Data",
+   "label": "Vendor Name"
+  },
+  {
+   "fieldname": "subcontract_lead_days",
+   "fieldtype": "Int",
+   "label": "Subcontract Lead Days"
+  },
+  {
+   "fieldname": "subcontract_start_date",
+   "fieldtype": "Date",
+   "label": "Subcontract Start Date"
+  },
+  {
+   "fieldname": "subcontract_expected_date",
+   "fieldtype": "Date",
+   "label": "Subcontract Expected Date"
+  },
+  {
+   "fieldname": "legacy_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Legacy ID (job_card_process_days.id)",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-17 11:08:16.706282",
+ "modified_by": "Administrator",
+ "module": "NMTG MES",
+ "name": "MES Job Card Process Day",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

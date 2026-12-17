@@ -1,0 +1,20 @@
+﻿[
+{"id":"TC-01","heading":"Two steps with the same number","scenario":"A user edits a route and accidentally numbers two steps as step 1.","rule":"PM-03: no two steps in one route may share a step number."},
+{"id":"TC-02","heading":"Route with no steps","scenario":"A user deletes every step from a route and saves it.","rule":"PM-05: a route must have at least one step, and the system never fills in a default route."},
+{"id":"TC-03","heading":"Step numbered zero","scenario":"A user sets the first step's number to 0.","rule":"PM-02: a step number must be greater than zero."},
+{"id":"TC-04","heading":"Step name left blank","scenario":"A user clears the name of one step and saves.","rule":"PM-04: a step name cannot be blank."},
+{"id":"TC-05","heading":"Step name too long","scenario":"A user pastes a very long description into a step name.","rule":"PM-04: a step name cannot exceed 100 characters."},
+{"id":"TC-06","heading":"Route for an item that does not exist","scenario":"A user saves a route against an item code that is not in the item list.","rule":"PM-01: the item must exist before a route can be saved for it."},
+{"id":"TC-07","heading":"Same process used twice","scenario":"A user builds a route where Slitting appears at step 3 and again at step 6.","rule":"PM-06: a process may repeat in one route, and both occurrences are kept."},
+{"id":"TC-08","heading":"Two names that mean the same thing","scenario":"A user adds both CNC Turning and CNC-Turning to one route.","rule":"PM-10: spaces and punctuation are stripped before names are compared, so these clash."},
+{"id":"TC-09","heading":"Name made only of punctuation","scenario":"A user types --- as a step name.","rule":"PM-10: a name that reduces to nothing once punctuation is stripped is refused."},
+{"id":"TC-10","heading":"Extra spaces around a name","scenario":"A user pastes a name with spaces before and after it.","rule":"PM-09: spaces at the start and end are removed before the name is stored."},
+{"id":"TC-11","heading":"Typing CNC Machining","scenario":"A user types cnc machining as a step name.","rule":"PM-14: on save, CNC Machining is renamed to Finish Operation."},
+{"id":"TC-12","heading":"The misspelt 2st Side","scenario":"A user types CNC Machining 2st Side, the misspelling already in the process list.","rule":"PM-14: on save, it is corrected to CNC Machining 2nd Side."},
+{"id":"TC-13","heading":"Typing RM instead of Raw Material","scenario":"A user types the short form RM as a step name and saves.","rule":"PM-12, PM-16, PM-17: RM means Raw Material when compared, but is looked up as written. If nothing matches, a new process is created."},
+{"id":"TC-14","heading":"Typing a name in capitals","scenario":"A user types FORGING instead of Forging.","rule":"PM-16: the lookup ignores capitals and extra spaces, so the existing process is found."},
+{"id":"TC-15","heading":"A genuinely new process","scenario":"A user adds a process the factory has never used before.","rule":"PM-17: if no process matches the name, a new one is created."},
+{"id":"TC-16","heading":"Name with a slashed o","scenario":"A user types Forging with a slashed o instead of a plain o.","rule":"PM-16: the database treats the two letters as the same, so this clashes with Forging."},
+{"id":"TC-17","heading":"Saving a route twice without changing it","scenario":"A user opens a route, changes nothing, and saves.","rule":"PM-06: saving an unchanged route changes nothing and causes no error."},
+{"id":"TC-18","heading":"Step numbers with a gap","scenario":"A user numbers steps 1, 2 and 5, leaving a gap.","rule":"PM-02 and PM-03 require positive and unique numbers only. Gaps are allowed."}
+]
