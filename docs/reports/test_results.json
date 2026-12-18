@@ -1,0 +1,83 @@
+{
+ "TC-02": {
+  "status": "ok",
+  "flask": "409, rejected: A nonempty Process Master route is required.",
+  "frappe": "Rejected (RouteError): A nonempty Process Master route is required."
+ },
+ "TC-04": {
+  "status": "ok",
+  "flask": "409, rejected: Invalid process name (blank or longer than 100 characters).",
+  "frappe": "Rejected (RouteError): Invalid process name (blank or longer than 100 characters)."
+ },
+ "TC-05": {
+  "status": "ok",
+  "flask": "409, rejected: Invalid process name (blank or longer than 100 characters).",
+  "frappe": "Rejected (RouteError): Invalid process name (blank or longer than 100 characters)."
+ },
+ "TC-06": {
+  "status": "ok",
+  "flask": "404, rejected: Item not found",
+  "frappe": "Rejected (LinkValidationError): Could not find Item: NOSUCHITEM0001",
+  "note": "Same outcome, different wording: Frappe's own link check rejects the unknown item before the route rules run. Flask answers 404, Frappe raises a validation error."
+ },
+ "TC-07": {
+  "status": "ok",
+  "flask": "200, accepted, route not changed, no new process",
+  "frappe": "Accepted, route not changed, no new process"
+ },
+ "TC-08": {
+  "status": "ok",
+  "flask": "409, rejected: Invalid or ambiguous process name.",
+  "frappe": "Rejected (RouteError): Invalid or ambiguous process name.",
+  "note": "CNC Turning placed at step 3 and CNC-Turning at step 6."
+ },
+ "TC-09": {
+  "status": "ok",
+  "flask": "409, rejected: Invalid or ambiguous process name.",
+  "frappe": "Rejected (RouteError): Invalid or ambiguous process name."
+ },
+ "TC-10": {
+  "status": "ok",
+  "flask": "200, accepted, route not changed, no new process",
+  "frappe": "Accepted, route not changed, no new process"
+ },
+ "TC-11": {
+  "status": "ok",
+  "flask": "200, accepted, stored as Finish Operation, no new process",
+  "frappe": "Accepted, stored as Finish Operation, no new process",
+  "note": "In Frappe the rename happens in the edit-path helper (resolve_route_processes), as in Flask's edit API. Saving a route document directly does not rename (open question Q2)."
+ },
+ "TC-12": {
+  "status": "ok",
+  "flask": "200, accepted, stored as CNC Machining 2nd Side, no new process",
+  "frappe": "Accepted, stored as CNC Machining 2nd Side, no new process",
+  "note": "As TC-11: the rename is applied by the edit-path helper, not by a direct document save."
+ },
+ "TC-13": {
+  "status": "ok",
+  "flask": "200, accepted, stored as RM, new process RM created",
+  "frappe": "Accepted, stored as RM, new process RM created",
+  "note": "Matches Flask, including Flask's behaviour of creating RM beside Raw Material (open question Q1)."
+ },
+ "TC-14": {
+  "status": "ok",
+  "flask": "200, accepted, stored as Forging, no new process",
+  "frappe": "Accepted, stored as Forging, no new process"
+ },
+ "TC-15": {
+  "status": "ok",
+  "flask": "200, accepted, stored as Laser Marking, new process Laser Marking created",
+  "frappe": "Accepted, stored as Laser Marking, new process Laser Marking created"
+ },
+ "TC-16": {
+  "status": "ok",
+  "flask": "409, rejected: Ambiguous process identity: Førging",
+  "frappe": "Rejected (RouteError): Ambiguous process identity: Førging"
+ },
+ "TC-17": {
+  "status": "no",
+  "flask": "200, accepted both 2 saves, route not changed, no new process, 1 audit row per save",
+  "frappe": "Accepted all 2 saves, route not changed, no new process, audit rows per save: 0, 0",
+  "note": "Differs from Flask: audit rows per save [0, 0], Flask 1 each. Flask writes its audit trail from two places: routes/process_master.py (_central_pm_update_item) writes an UPDATE_ITEM row with the user's remark on every save, and process_route_sync.py writes CENTRAL_ROUTE_SYNC_V1 only when the route changed. So an unchanged save leaves one row and a changed save leaves two. Frappe's change history (Version records) is written only when something changed, so an unchanged save leaves none. Required: the future Frappe edit endpoint must write an audit record with the user's remark on every save, including saves that change nothing, to match Flask (PM-66)."
+ }
+}

@@ -53,3 +53,15 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Vue build artefacts and dependencies
+frontend/*/node_modules/
+frontend/*/dist/
+
+# Vue build artefacts and dependencies
+frontend/*/node_modules/
+frontend/*/dist/
+
+# Vue build dependencies
+frontend/*/node_modules/
+frontend/*/dist/

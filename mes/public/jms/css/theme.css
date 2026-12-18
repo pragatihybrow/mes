@@ -1,0 +1,1447 @@
+
+/* =========================================================
+   NMTG JMS - FINAL GLOBAL THEME LAYER V1
+
+   IMPORTANT:
+   This stylesheet is loaded AFTER {% block extra_head %}.
+   Therefore it is the final visual authority for dark mode.
+========================================================= */
+
+
+/* =========================================================
+   DARK TOKENS
+========================================================= */
+
+html.jms-dark-theme {
+
+    color-scheme: dark;
+
+    --theme-bg: #10161c;
+    --theme-surface: #171e25;
+    --theme-surface-2: #1d252d;
+    --theme-surface-3: #242d36;
+
+    --theme-text: #edf1f5;
+    --theme-text-2: #c9d0d7;
+    --theme-muted: #919ba5;
+
+    --theme-border: #36414b;
+    --theme-border-strong: #4a5763;
+
+    --theme-hover: #242d35;
+    --theme-hover-2: #2c3741;
+
+    --theme-input: #141b21;
+
+    --theme-blue: #0288f7;
+
+
+    /* Existing common JMS variables */
+
+    --bg: var(--theme-bg);
+    --surface: var(--theme-surface);
+    --surface2: var(--theme-surface-2);
+    --card-bg: var(--theme-surface);
+
+    --border: var(--theme-border);
+    --text: var(--theme-text);
+    --muted: var(--theme-muted);
+
+
+    /* Process Master variables */
+
+    --pm-bg: var(--theme-bg);
+    --pm-surface: var(--theme-surface);
+    --pm-border: var(--theme-border);
+
+    --pm-ink: var(--theme-text);
+    --pm-ink-soft: var(--theme-text-2);
+    --pm-ink-muted: var(--theme-muted);
+
+    --pm-accent-soft: #172c40;
+    --pm-green-soft: #173126;
+    --pm-amber-soft: #392d17;
+    --pm-red-soft: #3a2023;
+
+
+    /* Dispatch Tracker variables */
+
+    --dt-bg: var(--theme-bg);
+    --dt-surface: var(--theme-surface);
+    --dt-surface2: var(--theme-surface-2);
+
+    --dt-ink: var(--theme-text);
+    --dt-ink-soft: var(--theme-text-2);
+}
+
+
+/* =========================================================
+   DOCUMENT
+========================================================= */
+
+html.jms-dark-theme body {
+    background: var(--theme-bg) !important;
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body .main {
+    background: var(--theme-bg) !important;
+    color: var(--theme-text) !important;
+}
+
+
+/* =========================================================
+   HEADINGS / ORDINARY TEXT
+========================================================= */
+
+html.jms-dark-theme body h1,
+html.jms-dark-theme body h2,
+html.jms-dark-theme body h3,
+html.jms-dark-theme body h4,
+html.jms-dark-theme body h5,
+html.jms-dark-theme body h6 {
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body label {
+    color: var(--theme-text-2) !important;
+}
+
+
+html.jms-dark-theme body .text-muted,
+html.jms-dark-theme body .muted {
+    color: var(--theme-muted) !important;
+}
+
+
+/* =========================================================
+   STANDARD SURFACES
+========================================================= */
+
+html.jms-dark-theme body .card,
+html.jms-dark-theme body .page-header,
+html.jms-dark-theme body .panel,
+html.jms-dark-theme body .section-card,
+html.jms-dark-theme body .table-container,
+html.jms-dark-theme body .modal-content,
+html.jms-dark-theme body .modal-box {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+
+    box-shadow: none !important;
+}
+
+
+/* Do not allow light hover flash */
+
+html.jms-dark-theme body .card:hover,
+html.jms-dark-theme body .panel:hover,
+html.jms-dark-theme body .section-card:hover {
+
+    background: var(--theme-surface) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* =========================================================
+   INPUTS
+========================================================= */
+
+html.jms-dark-theme body
+input:not([type="checkbox"]):not([type="radio"]),
+
+html.jms-dark-theme body select,
+html.jms-dark-theme body textarea {
+
+    background: var(--theme-input) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+
+    box-shadow: none !important;
+}
+
+
+html.jms-dark-theme body
+input:not([type="checkbox"]):not([type="radio"]):hover,
+
+html.jms-dark-theme body select:hover,
+html.jms-dark-theme body textarea:hover {
+
+    background: var(--theme-input) !important;
+
+    border-color: var(--theme-border-strong) !important;
+}
+
+
+html.jms-dark-theme body
+input:not([type="checkbox"]):not([type="radio"]):focus,
+
+html.jms-dark-theme body select:focus,
+html.jms-dark-theme body textarea:focus {
+
+    background: var(--theme-input) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: #647583 !important;
+
+    outline-color: rgba(2, 136, 247, .22) !important;
+}
+
+
+html.jms-dark-theme body input::placeholder,
+html.jms-dark-theme body textarea::placeholder {
+
+    color: #77838e !important;
+}
+
+
+html.jms-dark-theme body input[type="date"] {
+    color-scheme: dark;
+}
+
+
+/* =========================================================
+   TABLES
+========================================================= */
+
+html.jms-dark-theme body table {
+
+    color: var(--theme-text-2) !important;
+}
+
+
+html.jms-dark-theme body table thead,
+html.jms-dark-theme body table thead tr,
+html.jms-dark-theme body table th {
+
+    background: #202a33 !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body table td {
+
+    color: var(--theme-text-2);
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/*
+   Standard rows only.
+   Semantic red / green / warning rows are not forcibly recolored.
+*/
+
+html.jms-dark-theme body
+table tbody tr:not(.urgent-row):not(.danger-row):not(.error-row):not(.success-row) {
+
+    background-color: var(--theme-surface) ;
+}
+
+
+html.jms-dark-theme body
+table tbody tr:not(.urgent-row):not(.danger-row):not(.error-row):not(.success-row):hover {
+
+    background-color: var(--theme-hover) !important;
+}
+
+
+/* =========================================================
+   MODALS
+========================================================= */
+
+html.jms-dark-theme body .modal,
+html.jms-dark-theme body .modal-wide,
+html.jms-dark-theme body .cp-modal-box,
+html.jms-dark-theme body .auth-modal-box {
+
+    background: var(--theme-surface-2) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* =========================================================
+   DROPDOWNS / AUTOCOMPLETE
+========================================================= */
+
+html.jms-dark-theme body .dropdown-menu,
+html.jms-dark-theme body .ac-list,
+html.jms-dark-theme body .customer-ac-list,
+html.jms-dark-theme body [role="listbox"] {
+
+    background: var(--theme-surface-2) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .dropdown-menu > *:hover,
+html.jms-dark-theme body .ac-list > *:hover,
+html.jms-dark-theme body .customer-ac-list > *:hover {
+
+    background: var(--theme-hover) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+/* =========================================================
+   SECONDARY BUTTONS
+========================================================= */
+
+html.jms-dark-theme body .btn-secondary,
+html.jms-dark-theme body .secondary,
+html.jms-dark-theme body button.secondary {
+
+    background: var(--theme-surface-3) !important;
+
+    color: var(--theme-text-2) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .btn-secondary:hover,
+html.jms-dark-theme body .secondary:hover,
+html.jms-dark-theme body button.secondary:hover {
+
+    background: var(--theme-hover-2) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+html.jms-dark-theme body .main-sidebar,
+html.jms-dark-theme body .erp-sidebar-top,
+html.jms-dark-theme body .sidebar-links {
+
+    background: #151c22 !important;
+}
+
+
+html.jms-dark-theme body .sidebar-link:hover,
+html.jms-dark-theme body .erp-sidebar-tool:hover,
+html.jms-dark-theme body .erp-sidebar-collapse:hover {
+
+    background: var(--theme-hover) !important;
+}
+
+
+html.jms-dark-theme body .sidebar-link.active {
+
+    background: var(--theme-surface-3) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+/* =========================================================
+   PPC
+========================================================= */
+
+html.jms-dark-theme body .ppc-order-card,
+html.jms-dark-theme body .ppc-bom-card,
+html.jms-dark-theme body .ppc-child-section {
+
+    background: var(--theme-surface) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .ppc-order-grid .prefix-input-wrap {
+
+    background: var(--theme-input) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body
+.ppc-order-grid
+.prefix-input-wrap
+.prefix {
+
+    background: var(--theme-surface-3) !important;
+
+    color: var(--theme-text-2) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* =========================================================
+   CUTTING PLAN - COMPLETE DARK MODE MAPPING
+========================================================= */
+
+html.jms-dark-theme body .cutting-plan-page {
+
+    background: var(--theme-bg) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+/* Header */
+
+html.jms-dark-theme body .cutting-header {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text) !important;
+
+    border: 1px solid var(--theme-border) !important;
+
+    box-shadow: none !important;
+}
+
+
+html.jms-dark-theme body .cutting-header h1 {
+
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body .cutting-header p {
+
+    color: var(--theme-muted) !important;
+}
+
+
+/* Summary cards */
+
+html.jms-dark-theme body .cp-summary-card {
+
+    background: var(--theme-surface) !important;
+
+    border: 1px solid var(--theme-border) !important;
+
+    box-shadow: none !important;
+}
+
+
+html.jms-dark-theme body .cp-summary-title {
+
+    color: var(--theme-muted) !important;
+}
+
+
+html.jms-dark-theme body .cp-summary-value {
+
+    color: var(--theme-text) !important;
+}
+
+
+/* Table / planning cards */
+
+html.jms-dark-theme body .cutting-table-card,
+
+html.jms-dark-theme body .cutting-plan-page [class*="planning-card"],
+
+html.jms-dark-theme body .cutting-plan-page [class*="planning-section"],
+
+html.jms-dark-theme body .cutting-plan-page [class*="requirements-card"],
+
+html.jms-dark-theme body .cutting-plan-page [class*="requirements-section"] {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+
+    box-shadow: none !important;
+}
+
+
+html.jms-dark-theme body .cutting-table-card h2 {
+
+    color: var(--theme-text) !important;
+}
+
+
+/* Cutting table */
+
+html.jms-dark-theme body .cutting-table {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text-2) !important;
+}
+
+
+html.jms-dark-theme body .cutting-table th {
+
+    background: #202a33 !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .cutting-table td {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text-2) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .cutting-table tr:hover td {
+
+    background: var(--theme-hover) !important;
+}
+
+
+/* Current newer automatic-planning area */
+
+html.jms-dark-theme body .cutting-plan-page
+[class*="automatic"] {
+
+    background-color: var(--theme-surface) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .cutting-plan-page
+[class*="pending"] {
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .cutting-plan-page
+[class*="toolbar"] {
+
+    background: var(--theme-surface) !important;
+
+    color: var(--theme-text-2) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* Plain Cutting Plan controls */
+
+html.jms-dark-theme body .cutting-plan-page
+button:not(.cp-primary):not([class*="primary"]) {
+
+    background: var(--theme-surface-3) !important;
+
+    color: var(--theme-text-2) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .cutting-plan-page
+button:not(.cp-primary):not([class*="primary"]):hover:not(:disabled) {
+
+    background: var(--theme-hover-2) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body .cutting-plan-page button:disabled {
+
+    background: #1b2229 !important;
+
+    color: #68737d !important;
+
+    border-color: #303942 !important;
+
+    opacity: 1 !important;
+}
+
+
+/* Keep primary actions blue */
+
+html.jms-dark-theme body .cutting-plan-page .cp-primary {
+
+    background: #0f5c96 !important;
+
+    color: #ffffff !important;
+}
+
+
+html.jms-dark-theme body .cutting-plan-page .cp-primary:hover {
+
+    background: #146cae !important;
+}
+
+
+/* Cutting inputs */
+
+html.jms-dark-theme body .cutting-plan-page input,
+
+html.jms-dark-theme body .cutting-plan-page select,
+
+html.jms-dark-theme body .cutting-plan-page textarea {
+
+    background: var(--theme-input) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* Cutting modal */
+
+html.jms-dark-theme body .cp-modal-box,
+
+html.jms-dark-theme body
+#manual-plan-modal.cp-modal-overlay
+.cp-modal-box {
+
+    background: var(--theme-surface-2) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body .cp-modal-header {
+
+    color: var(--theme-text) !important;
+}
+
+
+html.jms-dark-theme body .cp-form-group label {
+
+    color: var(--theme-text-2) !important;
+}
+
+
+html.jms-dark-theme body .cp-form-input {
+
+    background: var(--theme-input) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+/* =========================================================
+   PROCESS MASTER
+========================================================= */
+
+html.jms-dark-theme body .pm-page {
+
+    background: var(--theme-bg) !important;
+
+    color: var(--theme-text) !important;
+}
+
+
+/* =========================================================
+   DISPATCH TRACKER
+========================================================= */
+
+html.jms-dark-theme body [class^="dt-"],
+html.jms-dark-theme body [class*=" dt-"] {
+
+    border-color: var(--theme-border);
+}
+
+
+/* =========================================================
+   COMMAND PALETTE / HEADER MENU / DATE POPOVER
+========================================================= */
+
+html.jms-dark-theme body .erp-command-palette,
+html.jms-dark-theme body .erp-command-input-row,
+html.jms-dark-theme body .erp-command-list,
+html.jms-dark-theme body .erp-command-footer,
+html.jms-dark-theme body .erp-header-menu,
+html.jms-dark-theme body .erp-date-filter-popover {
+
+    background: var(--theme-surface-2) !important;
+
+    color: var(--theme-text) !important;
+
+    border-color: var(--theme-border) !important;
+}
+
+
+html.jms-dark-theme body .erp-command-item:hover,
+html.jms-dark-theme body .erp-command-item.is-selected,
+html.jms-dark-theme body .erp-header-menu-item:hover {
+
+    background: var(--theme-hover) !important;
+}
+
+
+/* =========================================================
+   DARK HOVER SAFETY
+========================================================= */
+
+/*
+   Common light hover leakage protection.
+   Does NOT touch semantic primary/status colours.
+*/
+
+html.jms-dark-theme body
+button:not(.cp-primary):not(.btn-primary):not(.auth-modal-btn-danger):hover {
+
+    border-color: var(--theme-border-strong);
+}
+
+
+html.jms-dark-theme body
+tr:hover {
+
+    box-shadow: none !important;
+}
+
+
+/* =========================================================
+   END FINAL GLOBAL THEME
+========================================================= */
+
+
+/* JMS_DARK_FIX_V1 */
+html.jms-dark-theme table th,
+html.jms-dark-theme table td {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+html.jms-dark-theme table tbody tr:hover td {
+  background-color: var(--theme-hover, #242d35) !important;
+}
+
+html.jms-dark-theme .header-stat,
+html.jms-dark-theme .wip-bar,
+html.jms-dark-theme .logged-user-display,
+html.jms-dark-theme .nmtg-dd-v3-avatar,
+html.jms-dark-theme kbd {
+  background-color: var(--theme-surface-soft, #20272e) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html.jms-dark-theme .pill-num,
+html.jms-dark-theme .pill-days-tag {
+  background-color: var(--theme-hover, #242d35) !important;
+  color: var(--theme-text-secondary, #c6cdd4) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html.jms-dark-theme .proc-pill-v2.pill-done,
+html.jms-dark-theme .timeline-badge-ontime {
+  background-color: #14301f !important;
+  border-color: #2f6a46 !important;
+  color: #8de7ad !important;
+}
+
+html.jms-dark-theme .proc-pill-v2.pill-overdue,
+html.jms-dark-theme .timeline-badge-delayed,
+html.jms-dark-theme .remaining-stat.remaining-red,
+html.jms-dark-theme .auth-modal-icon-danger,
+html.jms-dark-theme .erp-notification-count {
+  background-color: #3a1e22 !important;
+  border-color: #8a3b45 !important;
+  color: #ff9ea8 !important;
+}
+
+html.jms-dark-theme .radio-label.ok,
+html.jms-dark-theme .radio-label.notok {
+  background-color: var(--theme-surface-soft, #20272e) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html.jms-dark-theme .erp-sidebar-divider {
+  background-color: var(--theme-border) !important;
+}
+
+html.jms-dark-theme .p-select,
+html.jms-dark-theme .p-select-overlay,
+html.jms-dark-theme .p-select-list,
+html.jms-dark-theme .p-select-option,
+html.jms-dark-theme .p-select-label {
+  background-color: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+html.jms-dark-theme .p-select-option:hover,
+html.jms-dark-theme .p-select-option.p-focus {
+  background-color: var(--theme-hover, #242d35) !important;
+}
+
+/* NMTG_SHARED_DARK_STANDARD_V2 */
+
+/* CENTRAL SEMANTIC DARK COLORS */
+
+html.jms-dark-theme {
+
+    --nmtg-dark-surface: #171e25;
+    --nmtg-dark-header: #202830;
+    --nmtg-dark-hover: #26323d;
+    --nmtg-dark-border: #36414b;
+
+    --nmtg-dark-text: #edf1f5;
+    --nmtg-dark-secondary: #c9d0d7;
+    --nmtg-dark-muted: #a0aab5;
+
+    --nmtg-dark-blue-bg: #142d40;
+    --nmtg-dark-blue-text: #93c5fd;
+
+    --nmtg-dark-green-bg: #183326;
+    --nmtg-dark-green-text: #86efac;
+
+    --nmtg-dark-orange-bg: #39291a;
+    --nmtg-dark-orange-text: #fdba74;
+
+    --nmtg-dark-purple-bg: #29233b;
+    --nmtg-dark-purple-text: #d8b4fe;
+
+    --nmtg-dark-red-bg: #402327;
+    --nmtg-dark-red-text: #fda4af;
+
+    --nmtg-dark-yellow-bg: #332e1c;
+    --nmtg-dark-yellow-text: #fde68a;
+
+    --nmtg-dark-warning-bg: #3d2c1d;
+}
+
+/* CONNECT EXISTING TABLE VARIABLES */
+
+html.jms-dark-theme body :is(
+    .nmtg-standard-table,
+    .dispatch-main,
+    #data-view-vue
+) {
+    --dvv-surface: var(--nmtg-dark-surface);
+    --dvv-surface-soft: var(--nmtg-dark-header);
+    --dvv-surface-hover: var(--nmtg-dark-hover);
+    --dvv-border: var(--nmtg-dark-border);
+
+    --dvv-text: var(--nmtg-dark-text);
+    --dvv-text-2: var(--nmtg-dark-secondary);
+    --dvv-muted: var(--nmtg-dark-muted);
+
+    --dvv-blue-dark: var(--nmtg-dark-blue-text);
+    --dvv-blue-soft: var(--nmtg-dark-blue-bg);
+
+    --dvv-green: var(--nmtg-dark-green-text);
+    --dvv-green-soft: var(--nmtg-dark-green-bg);
+
+    --dvv-orange: var(--nmtg-dark-orange-text);
+    --dvv-orange-soft: var(--nmtg-dark-orange-bg);
+
+    --dvv-purple: var(--nmtg-dark-purple-text);
+    --dvv-purple-soft: var(--nmtg-dark-purple-bg);
+
+    --dvv-red: var(--nmtg-dark-red-text);
+    --dvv-red-soft: var(--nmtg-dark-red-bg);
+}
+
+/* STANDARD TABLE */
+
+html.jms-dark-theme body
+.nmtg-standard-table .erp-grid thead th {
+    background: var(--nmtg-dark-header) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-table .erp-grid tbody td {
+    background: var(--nmtg-dark-surface) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-table .erp-grid tbody tr:hover > td {
+    background: var(--nmtg-dark-hover) !important;
+}
+
+/* TABLE TITLE AND RECORD COUNT */
+
+html.jms-dark-theme body
+.nmtg-standard-table .dvv-table-info strong,
+
+html.jms-dark-theme body
+.nmtg-standard-table .erp-grid-info strong,
+
+html.jms-dark-theme body
+.nmtg-standard-table .dvv-table-info-right > span {
+    color: var(--nmtg-dark-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-table .dvv-table-info span {
+    color: var(--nmtg-dark-secondary) !important;
+}
+
+/* DISPATCH QUANTITY LEGEND */
+
+html.jms-dark-theme body
+.nmtg-native-table .dvv-table-info-right > span > span:nth-of-type(1) {
+    background: var(--nmtg-dark-green-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .dvv-table-info-right > span > span:nth-of-type(2) {
+    background: var(--nmtg-dark-red-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .dvv-table-info-right > span > span:nth-of-type(3) {
+    background: var(--nmtg-dark-secondary) !important;
+}
+
+/* DISPATCH DELIVERY STATUS */
+
+html.jms-dark-theme body
+.nmtg-native-table.nmtg-standard-table
+.erp-grid tbody tr.nmtg-due-soft > td {
+    background: var(--nmtg-dark-yellow-bg) !important;
+    color: var(--nmtg-dark-yellow-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table.nmtg-standard-table
+.erp-grid tbody tr.nmtg-due-warn > td {
+    background: var(--nmtg-dark-warning-bg) !important;
+    color: var(--nmtg-dark-orange-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table.nmtg-standard-table
+.erp-grid tbody tr.nmtg-due-hot > td {
+    background: var(--nmtg-dark-red-bg) !important;
+    color: var(--nmtg-dark-red-text) !important;
+}
+
+/* CARRY FORWARD GROUPS */
+
+html.jms-dark-theme body
+.nmtg-native-table .erp-grid
+tr.nmtg-carry-group-overdue > td {
+    background: var(--nmtg-dark-orange-bg) !important;
+    color: var(--nmtg-dark-orange-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-carry-dd-inner {
+    color: var(--nmtg-dark-orange-text) !important;
+}
+
+/* SO NUMBER AND ASSIGNMENT */
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-so-inline strong {
+    color: var(--nmtg-dark-blue-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-so-assign {
+    background: var(--nmtg-dark-blue-bg) !important;
+    color: var(--nmtg-dark-blue-text) !important;
+    border-color: #365e80 !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-so-assign:hover:not(:disabled) {
+    background: #214565 !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-so-kind {
+    background: var(--nmtg-dark-blue-bg) !important;
+    color: var(--nmtg-dark-blue-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-so-kind.is-advance {
+    background: var(--nmtg-dark-orange-bg) !important;
+    color: var(--nmtg-dark-orange-text) !important;
+}
+
+/* COMPLETED, REMAINING AND TOTAL QTY */
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-rpt-box {
+    background: var(--nmtg-dark-header) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-rpt-box.r b {
+    color: var(--nmtg-dark-green-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-rpt-box.p b {
+    color: var(--nmtg-dark-red-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table .nmtg-rpt-box.t b {
+    color: var(--nmtg-dark-text) !important;
+}
+
+/* SO AMOUNT TOTAL FOOTER */
+
+html.jms-dark-theme body
+.nmtg-native-table .erp-grid
+tfoot.nmtg-dp-rate-total-footer td {
+    background: #1b3045 !important;
+    color: var(--nmtg-dark-blue-text) !important;
+    border-color: #365e80 !important;
+}
+
+html.jms-dark-theme body
+.nmtg-native-table
+.nmtg-dp-rate-total-footer strong {
+    color: var(--nmtg-dark-blue-text) !important;
+}
+
+/* DATA VIEW URGENT RECORDS */
+
+html.jms-dark-theme body #data-view-vue
+.nmtg-standard-table .erp-grid
+tbody tr.dvv-row-urgent > td {
+    background: var(--nmtg-dark-red-bg) !important;
+    color: var(--nmtg-dark-text) !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dv-priority-urgent {
+    background: var(--nmtg-dark-red-bg) !important;
+    color: var(--nmtg-dark-red-text) !important;
+    border-color: #87434c !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dv-priority-regular {
+    color: var(--nmtg-dark-secondary) !important;
+}
+
+/* DATA VIEW STATUS CHIPS */
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.active {
+    background: var(--nmtg-dark-blue-bg) !important;
+    color: var(--nmtg-dark-blue-text) !important;
+    border-color: #365e80 !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+:is(.dvv-wip-pill.raw, .dvv-wip-pill.subcontract) {
+    background: var(--nmtg-dark-orange-bg) !important;
+    color: var(--nmtg-dark-orange-text) !important;
+    border-color: #765535 !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.quality {
+    background: var(--nmtg-dark-purple-bg) !important;
+    color: var(--nmtg-dark-purple-text) !important;
+    border-color: #604b86 !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.complete {
+    background: var(--nmtg-dark-green-bg) !important;
+    color: var(--nmtg-dark-green-text) !important;
+    border-color: #38694c !important;
+}
+
+/* FILTERS, MENUS AND POPOVERS */
+
+html.jms-dark-theme body :is(
+    .nmtg-standard-filter-popup,
+    .nmtg-trial-dropdown,
+    .nmtg-dp-column-settings,
+    .nmtg-filter-popup,
+    #data-view-vue .dvv-header-filter-popover,
+    #data-view-vue .dvv-column-popover
+) {
+    background: var(--nmtg-dark-surface) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-filter-popup .nmtg-filter-v41-option {
+    color: var(--nmtg-dark-secondary) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-filter-popup .nmtg-filter-v41-option.selected {
+    background: var(--nmtg-dark-blue-bg) !important;
+    color: var(--nmtg-dark-blue-text) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-filter-popup .nmtg-filter-v41-option:hover {
+    background: var(--nmtg-dark-hover) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-filter-popup .nmtg-filter-v41-cancel {
+    background: var(--nmtg-dark-header) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-filter-popup .nmtg-filter-v41-tools button {
+    color: var(--nmtg-dark-blue-text) !important;
+}
+
+/* DRAWERS AND DIALOG SURFACES */
+
+html.jms-dark-theme body :is(
+    #data-view-vue .dvv-drawer,
+    #data-view-vue .dvv-wip-modal,
+    .nmtg-approval-modal,
+    body:has(#data-view-vue) .p-dialog
+) {
+    background: var(--nmtg-dark-surface) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body :is(
+    #data-view-vue .dvv-drawer-head,
+    #data-view-vue .dvv-detail-grid > div,
+    .nmtg-approval-modal-header,
+    .nmtg-approval-modal-footer
+) {
+    background: var(--nmtg-dark-header) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+#data-view-vue .dvv-detail-grid strong {
+    color: var(--nmtg-dark-text) !important;
+}
+
+/* PAGINATION */
+
+html.jms-dark-theme body
+.nmtg-standard-table .nmtg-pagination {
+    background: var(--nmtg-dark-surface) !important;
+    color: var(--nmtg-dark-secondary) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+html.jms-dark-theme body
+.nmtg-standard-table .nmtg-pagination button {
+    background: var(--nmtg-dark-header) !important;
+    color: var(--nmtg-dark-text) !important;
+    border-color: var(--nmtg-dark-border) !important;
+}
+
+/* NMTG_SHARED_DARK_STANDARD_V2_END */
+
+
+
+/* NMTG_DARK_CONTRAST_V3 */
+
+html.jms-dark-theme {
+    --nmtg-success-button: #047857;
+    --nmtg-success-hover: #065f46;
+    --nmtg-button-text: #ffffff;
+    --nmtg-danger-button: #b91c1c;
+    --nmtg-danger-hover: #991b1b;
+    --nmtg-warning-text: #fda4af;
+}
+
+/* GREEN PRIMARY AND SUCCESS BUTTONS */
+
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):not(:disabled):not(.p-disabled) {
+    background: var(--nmtg-success-button) !important;
+    border-color: var(--nmtg-success-button) !important;
+    color: var(--nmtg-button-text) !important;
+}
+
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):not(:disabled):not(.p-disabled):hover {
+    background: var(--nmtg-success-hover) !important;
+    border-color: var(--nmtg-success-hover) !important;
+}
+
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):not(:disabled):not(.p-disabled) .p-button-label,
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):not(:disabled):not(.p-disabled) .p-button-icon {
+    color: #ffffff !important;
+    opacity: 1 !important;
+}
+
+/* DANGER BUTTONS */
+
+html.jms-dark-theme body .p-button-danger:not(.p-button-outlined)
+:not(.p-button-text) {
+    color: #ffffff !important;
+}
+
+html.jms-dark-theme body .p-button-danger:not(.p-button-outlined):not(.p-button-text):not(:disabled):not(.p-disabled) {
+    background: var(--nmtg-danger-button) !important;
+    border-color: var(--nmtg-danger-button) !important;
+    color: #ffffff !important;
+}
+
+html.jms-dark-theme body .p-button-danger:not(.p-button-outlined):not(.p-button-text):not(:disabled):not(.p-disabled):hover {
+    background: var(--nmtg-danger-hover) !important;
+}
+
+html.jms-dark-theme body .p-button-danger:not(.p-button-outlined):not(.p-button-text):not(:disabled):not(.p-disabled) .p-button-label,
+html.jms-dark-theme body .p-button-danger:not(.p-button-outlined):not(.p-button-text):not(:disabled):not(.p-disabled) .p-button-icon {
+    color: #ffffff !important;
+}
+
+/* DISABLED BUTTONS */
+
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):is(:disabled, .p-disabled),
+html.jms-dark-theme body .p-button-danger:is(:disabled, .p-disabled) {
+    background: #303942 !important;
+    border-color: #46515c !important;
+    color: #a0aab5 !important;
+    opacity: 1 !important;
+    cursor: not-allowed !important;
+}
+
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):is(:disabled, .p-disabled) .p-button-label,
+html.jms-dark-theme body 
+.p-button:not(
+    .p-button-secondary,
+    .p-button-danger,
+    .p-button-info,
+    .p-button-warn,
+    .p-button-help,
+    .p-button-contrast,
+    .p-button-outlined,
+    .p-button-text,
+    .p-button-link
+):is(:disabled, .p-disabled) .p-button-icon,
+html.jms-dark-theme body .p-button-danger:is(:disabled, .p-disabled) .p-button-label,
+html.jms-dark-theme body .p-button-danger:is(:disabled, .p-disabled) .p-button-icon {
+    color: #a0aab5 !important;
+}
+
+/* DELETE CONFIRMATION WARNING */
+
+html.jms-dark-theme body .p-dialog .nmtg-delete-warning {
+    color: var(--nmtg-warning-text) !important;
+    font-weight: 500;
+    line-height: 1.6 !important;
+}
+
+/* WIP EMPTY CELL */
+
+html.jms-dark-theme body .nmtg-wip-zero {
+    color: #a0aab5 !important;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* WIP COMPLETION COUNTS */
+
+html.jms-dark-theme body .nmtg-wip-count {
+    color: #bfdbfe !important;
+    border-color: #41617c !important;
+}
+
+html.jms-dark-theme body .wse2-peak-cell .nmtg-wip-count {
+    background: #1d4ed8 !important;
+    color: #ffffff !important;
+}
+
+/* NMTG_DARK_CONTRAST_V3_END */
+
+
+
+/* NMTG_WIP_BUSINESS_COLORS_V1 */
+
+:root {
+    --nmtg-rm-covered-bg: #f3e8ff;
+    --nmtg-rm-covered-text: #7e22ce;
+    --nmtg-rm-covered-border: #d8b4fe;
+
+    --nmtg-subcontract-bg: #fffbeb;
+    --nmtg-subcontract-text: #92400e;
+    --nmtg-subcontract-border: #f2cf91;
+}
+
+html.jms-dark-theme {
+    --nmtg-rm-covered-bg: #39264e;
+    --nmtg-rm-covered-text: #d8b4fe;
+    --nmtg-rm-covered-border: #76569b;
+
+    --nmtg-subcontract-bg: #39291a;
+    --nmtg-subcontract-text: #fdba74;
+    --nmtg-subcontract-border: #765535;
+}
+
+/* Raw material purchase coverage */
+
+html body #data-view-vue
+.dvv-wip-pill.rm-covered {
+    background: var(--nmtg-rm-covered-bg) !important;
+    color: var(--nmtg-rm-covered-text) !important;
+    border-color: var(--nmtg-rm-covered-border) !important;
+}
+
+/* Actual subcontracted process */
+
+html body #data-view-vue
+.dvv-wip-pill.subcontract,
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.subcontract {
+    background: var(--nmtg-subcontract-bg) !important;
+    color: var(--nmtg-subcontract-text) !important;
+    border-color: var(--nmtg-subcontract-border) !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.rm-covered {
+    background: var(--nmtg-rm-covered-bg) !important;
+    color: var(--nmtg-rm-covered-text) !important;
+    border-color: var(--nmtg-rm-covered-border) !important;
+}
+
+/* Prevent inherited text colors overriding chips. */
+
+html body #data-view-vue
+.dvv-wip-pill:is(.rm-covered, .subcontract) :is(span, i) {
+    color: inherit !important;
+    font-weight: inherit;
+}
+
+
+
+/* NMTG_RAW_MATERIAL_SLATE_V1 */
+
+/* Regular Raw Material - Light Mode */
+
+html body #data-view-vue .dvv-wip-pill.raw {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* Regular Raw Material - Dark Mode */
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.raw {
+    background: #303b49 !important;
+    color: #cbd5e1 !important;
+    border-color: #526174 !important;
+}
+
+/* Preserve pill text and arrow colors */
+
+html body #data-view-vue
+.dvv-wip-pill.raw :is(span, i) {
+    color: inherit !important;
+}
+
+html.jms-dark-theme body #data-view-vue
+.dvv-wip-pill.raw :is(span, i) {
+    color: inherit !important;
+}
+
+/* NMTG_RAW_MATERIAL_SLATE_V1_END */

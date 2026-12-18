@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Write", "Edit", "Glob", "Grep",
+      "Bash(npm:*)", "Bash(npx:*)", "Bash(node:*)", "Bash(yarn:*)",
+      "Bash(bench:*)", "Bash(git:*)", "Bash(curl:*)",
+      "Bash(ls:*)", "Bash(cat:*)", "Bash(head:*)", "Bash(tail:*)",
+      "Bash(grep:*)", "Bash(find:*)", "Bash(sed:*)", "Bash(mkdir:*)",
+      "Bash(cp:*)", "Bash(mv:*)", "Bash(touch:*)", "Bash(wc:*)"
+    ],
+    "deny": [
+      "Bash(mysql:*)", "Bash(mariadb:*)", "Bash(mysqldump:*)", "Bash(mariadb-dump:*)",
+      "Bash(sudo:*)", "Bash(rm:*)", "Bash(pkill:*)", "Bash(kill:*)",
+      "Bash(bench drop-site:*)", "Bash(bench uninstall-app:*)", "Bash(bench migrate:*)"
+    ]
+  }
+}

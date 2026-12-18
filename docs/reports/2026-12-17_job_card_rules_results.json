@@ -1,0 +1,288 @@
+{
+ "inputs": {
+  "process_names": 65,
+  "route_steps": 48993,
+  "routes": 13172,
+  "job_cards": 6,
+  "job_card_stages": 56,
+  "variants": 900,
+  "edge_values": 81,
+  "lists": 24197
+ },
+ "checks": {
+  "constants": 5,
+  "normalize_text": 50095,
+  "normalize_key": 50095,
+  "_sequence_process_key": 50095,
+  "_is_ignored_raw_value": 50095,
+  "_canonical_process_name": 100190,
+  "_dedupe_processes": 24197,
+  "build_final_process_sequence": 24197
+ },
+ "differ_counts": {},
+ "total": 348969,
+ "differences": {},
+ "difference_count": 0,
+ "examples": {
+  "constants": [
+   {
+    "input": "'PROCESS_COUNT'",
+    "output": "25"
+   },
+   {
+    "input": "'FIXED_PROCESS_FLOW'",
+    "output": "['Drawing', 'Raw Material', 'Cutting']"
+   },
+   {
+    "input": "'FINAL_PROCESS_PREFIX'",
+    "output": "['Drawing', 'Raw Material', 'Cutting']"
+   },
+   {
+    "input": "'FINAL_PROCESS_SUFFIX'",
+    "output": "['Quality Check', 'Store']"
+   },
+   {
+    "input": "'KNOWN_PROCESS_NAMES'",
+    "output": "['CNC Machining 1st Side', 'CNC Machining 2nd Side', 'Drilling & Tapping', 'Heat Treatment', 'Raw Material', 'Rough Turning', 'CNC Machining', 'VMC Machining', 'Sub Contract', 'Normalising', 'ID Grind"
+   }
+  ],
+  "normalize_text": [
+   {
+    "input": "None",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "nan",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "12.0",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "12",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "0",
+    "output": "('ok', '0')"
+   },
+   {
+    "input": "-1",
+    "output": "('ok', '-1')"
+   },
+   {
+    "input": "True",
+    "output": "('ok', 'True')"
+   },
+   {
+    "input": "False",
+    "output": "('ok', 'False')"
+   }
+  ],
+  "normalize_key": [
+   {
+    "input": "None",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "nan",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "12.0",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "12",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "0",
+    "output": "('ok', '0')"
+   },
+   {
+    "input": "-1",
+    "output": "('ok', '1')"
+   },
+   {
+    "input": "True",
+    "output": "('ok', 'true')"
+   },
+   {
+    "input": "False",
+    "output": "('ok', 'false')"
+   }
+  ],
+  "_sequence_process_key": [
+   {
+    "input": "None",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "nan",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "12.0",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "12",
+    "output": "('ok', '12')"
+   },
+   {
+    "input": "0",
+    "output": "('ok', '0')"
+   },
+   {
+    "input": "-1",
+    "output": "('ok', '1')"
+   },
+   {
+    "input": "True",
+    "output": "('ok', 'true')"
+   },
+   {
+    "input": "False",
+    "output": "('ok', 'false')"
+   }
+  ],
+  "_is_ignored_raw_value": [
+   {
+    "input": "None",
+    "output": "('ok', True)"
+   },
+   {
+    "input": "nan",
+    "output": "('ok', True)"
+   },
+   {
+    "input": "12.0",
+    "output": "('ok', True)"
+   },
+   {
+    "input": "12",
+    "output": "('ok', True)"
+   },
+   {
+    "input": "0",
+    "output": "('ok', True)"
+   },
+   {
+    "input": "-1",
+    "output": "('ok', False)"
+   },
+   {
+    "input": "True",
+    "output": "('ok', False)"
+   },
+   {
+    "input": "False",
+    "output": "('ok', False)"
+   }
+  ],
+  "_canonical_process_name": [
+   {
+    "input": "(None, True)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(None, False)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(nan, True)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(nan, False)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(12.0, True)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(12.0, False)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(12, True)",
+    "output": "('ok', '')"
+   },
+   {
+    "input": "(12, False)",
+    "output": "('ok', '')"
+   }
+  ],
+  "build_final_process_sequence": [
+   {
+    "input": "'job card 0000112398'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'job card 0000112534'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'job card 0000112615'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'job card 0000112646'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'job card 0000118048'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Rough Turning', 'Heat Treatment', 'CNC Machining 1st Side', 'CNC Machining 2nd Side', 'VMC', 'Electroless Nickle Plating', 'Quality Check', 'S"
+   },
+   {
+    "input": "'job card 0000119362'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'CNC Machining 1st Side', 'CNC Machining 2nd Side', 'Slitting', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'empty list'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "'None'",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Quality Check', 'Store'])"
+   }
+  ],
+  "_dedupe_processes": [
+   {
+    "input": "'empty list'",
+    "output": "('ok', [])"
+   },
+   {
+    "input": "'None'",
+    "output": "('err', 'TypeError', \"'NoneType' object is not iterable\")"
+   },
+   {
+    "input": "'a string, iterated by character'",
+    "output": "('ok', ['F', 'o', 'r', 'g', 'i', 'n'])"
+   },
+   {
+    "input": "'tuple'",
+    "output": "('ok', ['CNC Machining 2st Side', 'Raw Material', 'Quality Check', 'Drawing', 'punching & surface', 'Zink Flank Coated', 'Xylar 2+ Xylar(1000 or 1400 Series) - Blue', 'Welding', 'Vibro', 'VMC'])"
+   },
+   {
+    "input": "'30 x Forging'",
+    "output": "('ok', ['Forging'])"
+   },
+   {
+    "input": "'30 distinct'",
+    "output": "('ok', ['Step 01', 'Step 02', 'Step 03', 'Step 04', 'Step 05', 'Step 06', 'Step 07', 'Step 08', 'Step 09', 'Step 10', 'Step 11', 'Step 12', 'Step 13', 'Step 14', 'Step 15', 'Step 16', 'Step 17', 'Step"
+   },
+   {
+    "input": "'40 distinct'",
+    "output": "('ok', ['Step 01', 'Step 02', 'Step 03', 'Step 04', 'Step 05', 'Step 06', 'Step 07', 'Step 08', 'Step 09', 'Step 10', 'Step 11', 'Step 12', 'Step 13', 'Step 14', 'Step 15', 'Step 16', 'Step 17', 'Step"
+   },
+   {
+    "input": "'exactly 20 distinct'",
+    "output": "('ok', ['Step 01', 'Step 02', 'Step 03', 'Step 04', 'Step 05', 'Step 06', 'Step 07', 'Step 08', 'Step 09', 'Step 10', 'Step 11', 'Step 12', 'Step 13', 'Step 14', 'Step 15', 'Step 16', 'Step 17', 'Step"
+   }
+  ]
+ }
+}

@@ -1,0 +1,108 @@
+/* =====================================================================
+   SHARED STAGE CHANGE MODAL
+   Lifted from page5.css so any page can host the stage change dialog.
+   ===================================================================== */
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 10100;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: var(--surface, #ffffff);
+  border-radius: 10px;
+  padding: 24px 28px;
+  width: 480px;
+  max-width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
+  color: var(--text, #111827);
+  font-family: "IBM Plex Sans", sans-serif;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--header-bg, #1e3a5f);
+  margin-bottom: 16px;
+}
+
+.modal-body { font-size: 14px; }
+
+.modal-qty-row { display: flex; gap: 14px; margin-bottom: 16px; }
+.modal-qty-field { flex: 1; }
+.modal-qty-label {
+  display: block; font-size: 12px; font-weight: 600;
+  color: var(--muted, #6b7280); margin-bottom: 4px;
+}
+.modal-qty-input {
+  width: 100%; box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--border, #d0d7e2);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: "IBM Plex Sans", sans-serif;
+  background: var(--surface, #ffffff);
+  color: var(--text, #111827);
+}
+
+.modal-note { font-size: 12px; color: var(--muted, #6b7280); font-style: italic; }
+.modal-note.logged-user-note { font-style: normal; }
+.logged-user-content {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 12px; border-radius: 8px;
+  background: var(--subtle-bg, #f3f4f6);
+  border: 1px solid var(--border, #d0d7e2);
+}
+.logged-user-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  text-transform: uppercase; color: var(--muted, #6b7280);
+}
+.logged-user-name { font-size: 14px; font-weight: 700; color: var(--text, #111827); }
+
+.modal-actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+  margin-top: 18px; padding-top: 14px;
+  border-top: 1px solid var(--border, #d0d7e2);
+}
+.btn-modal-cancel {
+  background: transparent;
+  border: 1px solid var(--border, #d0d7e2);
+  color: var(--muted, #6b7280);
+  padding: 9px 20px; border-radius: 6px; cursor: pointer;
+  font-size: 14px; font-family: "IBM Plex Sans", sans-serif;
+}
+.btn-modal-cancel:hover { background: var(--subtle-bg, #f3f4f6); color: var(--text, #111827); }
+.btn-modal-confirm {
+  background: var(--accent, #1a56db); color: #ffffff; border: none;
+  padding: 9px 20px; border-radius: 6px; cursor: pointer;
+  font-size: 14px; font-weight: 700; font-family: "IBM Plex Sans", sans-serif;
+}
+.btn-modal-confirm:hover { filter: brightness(1.06); }
+
+html.jms-dark-theme .modal-box {
+  background: var(--theme-surface, #171e25);
+  color: var(--theme-text, #edf1f5);
+}
+html.jms-dark-theme .modal-title { color: var(--theme-text, #edf1f5); }
+html.jms-dark-theme .modal-qty-input,
+html.jms-dark-theme .modal-box textarea,
+html.jms-dark-theme .modal-box input[type="text"],
+html.jms-dark-theme .modal-box input[type="number"] {
+  background: var(--theme-input, #141b21) !important;
+  color: var(--theme-text, #edf1f5) !important;
+  border-color: var(--theme-border, #36414b) !important;
+}
+html.jms-dark-theme .logged-user-content {
+  background: var(--theme-hover, #242d35);
+  border-color: var(--theme-border, #36414b);
+}
+html.jms-dark-theme .modal-actions { border-top-color: var(--theme-border, #36414b); }

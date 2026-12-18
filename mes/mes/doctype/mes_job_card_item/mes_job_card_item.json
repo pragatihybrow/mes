@@ -1,0 +1,244 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-16 10:31:55.030410",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_name",
+  "material",
+  "size",
+  "part",
+  "dia",
+  "length",
+  "cutting_size",
+  "so_qty",
+  "job_card_qty",
+  "actual_qty",
+  "pending_qty",
+  "rejected_qty",
+  "hold_qty",
+  "revoked_qty",
+  "merged_qty",
+  "rework_qty",
+  "advance_stock",
+  "wip_status",
+  "wip_stage_days",
+  "total_days",
+  "remaining_days",
+  "delivery_date",
+  "rejection_reason",
+  "rm_hold_reason",
+  "hold_reason",
+  "remarks",
+  "is_priority",
+  "is_auto_oee",
+  "is_deleted",
+  "deleted_by",
+  "deleted_at",
+  "delete_reason",
+  "legacy_id"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "item_name",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Item Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "material",
+   "fieldtype": "Data",
+   "label": "Material"
+  },
+  {
+   "fieldname": "size",
+   "fieldtype": "Data",
+   "label": "Size"
+  },
+  {
+   "fieldname": "part",
+   "fieldtype": "Data",
+   "label": "Part"
+  },
+  {
+   "fieldname": "dia",
+   "fieldtype": "Data",
+   "label": "Dia"
+  },
+  {
+   "fieldname": "length",
+   "fieldtype": "Data",
+   "label": "Length"
+  },
+  {
+   "fieldname": "cutting_size",
+   "fieldtype": "Data",
+   "label": "Cutting Size"
+  },
+  {
+   "fieldname": "so_qty",
+   "fieldtype": "Int",
+   "label": "SO Qty"
+  },
+  {
+   "columns": 1,
+   "fieldname": "job_card_qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Job Card Qty"
+  },
+  {
+   "columns": 1,
+   "fieldname": "actual_qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Actual Qty"
+  },
+  {
+   "columns": 1,
+   "fieldname": "pending_qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Pending Qty"
+  },
+  {
+   "fieldname": "rejected_qty",
+   "fieldtype": "Int",
+   "label": "Rejected Qty"
+  },
+  {
+   "fieldname": "hold_qty",
+   "fieldtype": "Int",
+   "label": "Hold Qty"
+  },
+  {
+   "fieldname": "revoked_qty",
+   "fieldtype": "Int",
+   "label": "Revoked Qty"
+  },
+  {
+   "fieldname": "merged_qty",
+   "fieldtype": "Int",
+   "label": "Merged Qty"
+  },
+  {
+   "fieldname": "rework_qty",
+   "fieldtype": "Int",
+   "label": "Rework Qty"
+  },
+  {
+   "fieldname": "advance_stock",
+   "fieldtype": "Data",
+   "label": "Advance Stock"
+  },
+  {
+   "columns": 2,
+   "fieldname": "wip_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "WIP Status"
+  },
+  {
+   "fieldname": "wip_stage_days",
+   "fieldtype": "Int",
+   "label": "WIP Stage Days"
+  },
+  {
+   "fieldname": "total_days",
+   "fieldtype": "Int",
+   "label": "Total Days"
+  },
+  {
+   "fieldname": "remaining_days",
+   "fieldtype": "Int",
+   "label": "Remaining Days"
+  },
+  {
+   "fieldname": "delivery_date",
+   "fieldtype": "Date",
+   "label": "Delivery Date"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Data",
+   "label": "Rejection Reason"
+  },
+  {
+   "fieldname": "rm_hold_reason",
+   "fieldtype": "Data",
+   "label": "RM Hold Reason"
+  },
+  {
+   "fieldname": "hold_reason",
+   "fieldtype": "Data",
+   "label": "Hold Reason"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_priority",
+   "fieldtype": "Check",
+   "label": "Is Priority"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_auto_oee",
+   "fieldtype": "Check",
+   "label": "Is Auto OEE"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_deleted",
+   "fieldtype": "Check",
+   "label": "Is Deleted"
+  },
+  {
+   "fieldname": "deleted_by",
+   "fieldtype": "Data",
+   "label": "Deleted By"
+  },
+  {
+   "fieldname": "deleted_at",
+   "fieldtype": "Datetime",
+   "label": "Deleted At"
+  },
+  {
+   "fieldname": "delete_reason",
+   "fieldtype": "Small Text",
+   "label": "Delete Reason"
+  },
+  {
+   "columns": 1,
+   "fieldname": "legacy_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Legacy ID (job_card_items.id)",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-16 10:31:55.030410",
+ "modified_by": "Administrator",
+ "module": "MES",
+ "name": "MES Job Card Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

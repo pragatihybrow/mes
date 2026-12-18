@@ -279,3 +279,17 @@ app_license = "mit"
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
 
+add_to_apps_screen = [
+    {
+        "name": "mes",
+        "title": "MES",
+        "logo": "/assets/mes/images/mes-icon.png",
+        "route": "/desk/mes",
+        "sequence_id": 10,
+    }
+]
+
+website_route_rules = [
+    {"from_route": "/mes-app", "to_route": "mes_app"},
+    {"from_route": "/mes-app/<path:app_path>", "to_route": "mes_app"},
+]

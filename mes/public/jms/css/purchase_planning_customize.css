@@ -1,0 +1,69 @@
+.pp-drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    z-index: 950;
+    display: none;
+    flex-direction: column;
+    width: min(410px, 94vw);
+    background: var(--erp-surface);
+    color: var(--erp-text);
+    border-inline-start: 1px solid var(--erp-border);
+    box-shadow: var(--erp-shadow);
+    font: 14px "IBM Plex Sans", sans-serif;
+}
+.pp-drawer.open { display: flex; }
+.pp-drawer header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--erp-border); }
+.pp-drawer h2 { font-size: 18px; margin: 0; }
+.pp-drawer-body { overflow: auto; padding: 10px 16px; }
+.pp-drawer details { padding: 9px 0; border-bottom: 1px solid var(--erp-border); }
+.pp-drawer summary { font-weight: 600; cursor: pointer; }
+.pp-drawer label { display: grid; gap: 4px; margin: 8px 0; }
+.pp-drawer label:has([type=checkbox]) { display: inline-flex; align-items: center; gap: 5px; }
+.pp-drawer :is(input:not([type=checkbox]), select, button) {
+    font: inherit;
+    color: var(--erp-text);
+    background: var(--erp-surface-2);
+    border: 1px solid var(--erp-border);
+    border-radius: 5px;
+    padding: 5px 8px;
+    min-width: 0;
+}
+.pp-drawer button { cursor: pointer; }
+.pp-drawer button:hover { background: var(--erp-surface-3); }
+.pp-drawer button:disabled { cursor: default; opacity: .55; }
+.pp-drawer p { margin: 6px 0; }
+.pp-drawer small { color: var(--erp-muted); }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 6px; }
+#rawMaterialTable tr[data-pp-height] > td { padding-block: 2px !important; }
+#rawMaterialTable .pp-cell-content {
+    max-height: max(18px, calc(var(--pp-height) - 2 * var(--pp-padding-block, 2px) - 1px));
+    overflow: auto;
+    scrollbar-width: thin;
+    text-overflow: ellipsis;
+}
+#rawMaterialTable tr.pp-row-target > td {
+    box-shadow: inset 0 -2px var(--ac, #3579c4);
+    cursor: row-resize;
+}
+#rawMaterialTable :is(th, td).pp-frozen {
+    position: sticky !important;
+    left: var(--pp-frozen-left);
+    z-index: 6;
+}
+#rawMaterialTable th.pp-frozen { z-index: 24; }
+body.pp-row-resizing, body.pp-row-resizing * { cursor: row-resize !important; user-select: none !important; }
+#rawMaterialTable td.pp-selected { outline: 2px solid var(--ac, #3579c4); outline-offset: -2px; }
+#rawMaterialTable.pp-selecting td { cursor: crosshair; }
+#rawMaterialTable .pp-grip { display: none; margin-inline-end: 6px; cursor: grab; vertical-align: middle; }
+#rawMaterialTable.pp-column-drag th .pp-grip,
+#rawMaterialTable.pp-row-drag tr[data-purchase-record] .col-sr .pp-grip { display: inline-block; }
+#rawMaterialTable .pp-grip::before { content: "\2807"; }
+#rawMaterialTable .pp-drop { outline: 2px solid var(--ac, #3579c4); outline-offset: -2px; }
+@media (min-width: 1024px) {
+    #purchasePlanningPanel.pp-open .raw-shortage-table-wrap { width: calc(100% - 410px); }
+}
+
+
+.pp-color { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px; }
+.pp-drawer .pp-color input[type=color] { width: 38px; height: 34px; padding: 2px; cursor: pointer; }

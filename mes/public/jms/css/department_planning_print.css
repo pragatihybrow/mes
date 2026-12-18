@@ -1,0 +1,25 @@
+@page{size:A4 landscape;margin:11mm 9mm}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;margin:0;color:#111;background:#f1f4f7}
+.dp-print-actions{padding:15px;background:#fff;text-align:right;border-bottom:1px solid #d6dde5}
+.dp-print-actions button{padding:9px 16px;margin-left:8px;cursor:pointer;border:1px solid #a8b9c9;background:#fff;border-radius:5px}
+.dp-print-actions #dp-print-now{background:#174d82;color:#fff}
+main{width:277mm;max-width:calc(100% - 24px);margin:22px auto;padding:12mm;background:#fff;min-height:170mm}
+.dp-print-header{display:flex;gap:14px;align-items:center;border-bottom:2px solid #111;padding-bottom:13px;margin-bottom:14px}
+.dp-print-header img{max-width:110px;max-height:53px;object-fit:contain}
+.dp-company{font-weight:700;font-size:14px}
+.dp-print-header h1{font-size:17px;margin:6px 0}
+#dp-print-meta{font-size:10px;line-height:1.6}
+#dp-print-message{font-size:11px;margin:10px 0}
+.dp-print-table{border-collapse:collapse;width:100%;font-size:9px}
+.dp-print-table th,.dp-print-table td{border:1px solid #555;padding:5px 4px;text-align:left;overflow-wrap:anywhere}
+.dp-print-table th{background:#e8eaed;font-weight:700}
+.dp-print-table tr{break-inside:avoid;page-break-inside:avoid}
+.dp-print-table thead{display:table-header-group}
+.dp-print-foot{font-size:9px;color:#333;margin-top:12px}
+@media print{
+ body{background:#fff}
+ .dp-print-actions{display:none!important}
+ main{width:100%;max-width:none;margin:0;padding:0;min-height:0}
+ .dp-print-table th{background:#e8eaed!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

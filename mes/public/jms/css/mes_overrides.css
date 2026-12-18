@@ -1,0 +1,4 @@
+/* NMTG MES overrides, loaded last. Tune sizing here, not in the ported CSS. */
+#process-master-vue {
+  zoom: 1.12;
+}

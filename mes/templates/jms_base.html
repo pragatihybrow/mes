@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}JMS{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/mes/jms/img/nmtg_logo_color_back.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/base.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/sidebar_erp.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/responsive.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/skeleton.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/erp-components.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    {% block extra_head %}{% endblock %}
+    <link rel="stylesheet" href="/assets/mes/jms/css/erp-grid.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/theme.css" />
+    <link rel="stylesheet" href="/assets/mes/jms/css/mes_overrides.css" />
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("jms_sidebar_collapsed") === "1") {
+            document.documentElement.classList.add("sidebar-collapsed-preload");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem("jms_theme") === "dark") {
+            document.documentElement.classList.add("jms-dark-theme");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      * { scrollbar-width: thin; scrollbar-color: rgba(31,39,46,.18) transparent; }
+      *::-webkit-scrollbar { width: 8px; height: 8px; }
+      *::-webkit-scrollbar-track { background: transparent; }
+      *::-webkit-scrollbar-thumb { background: rgba(31,39,46,.18); border-radius: 8px;
+        border: 2px solid transparent; background-clip: padding-box; }
+      *::-webkit-scrollbar-thumb:hover { background: rgba(31,39,46,.30); background-clip: padding-box; }
+      *::-webkit-scrollbar-corner { background: transparent; }
+      .nmtg-sb-head{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;
+        cursor:pointer;text-align:left;padding:9px 14px;font-family:inherit;font-size:13px;
+        font-weight:600;color:#374151;border-radius:4px;}
+      .nmtg-sb-head:hover{background:rgba(30,58,95,.06);color:#0f2a4d;}
+      .nmtg-sb-head .sidebar-text{flex:1;}
+      .nmtg-sb-chev{transition:transform .15s;font-size:14px;color:#9aa7b4;}
+      .nmtg-sb-group.is-open .nmtg-sb-chev{transform:rotate(180deg);}
+      .nmtg-sb-items{display:none;margin-left:17px;padding-left:10px;border-left:1px solid #e5e7eb;}
+      .nmtg-sb-group.is-open .nmtg-sb-items{display:block;}
+      .nmtg-sb-items .sidebar-link{font-size:12.5px;font-weight:500;padding-left:14px;}
+      .nmtg-sb-items .sidebar-link .sidebar-icon{display:none;}
+      body.sidebar-collapsed .nmtg-sb-chev,
+      html.sidebar-collapsed-preload .nmtg-sb-chev{display:none;}
+      body.sidebar-collapsed .nmtg-sb-items,
+      html.sidebar-collapsed-preload .nmtg-sb-items{display:none !important;}
+      body.sidebar-collapsed .nmtg-sb-head,
+      html.sidebar-collapsed-preload .nmtg-sb-head{justify-content:center;gap:0;padding:9px 0;}
+      body.sidebar-collapsed .nmtg-sb-head .sidebar-text,
+      html.sidebar-collapsed-preload .nmtg-sb-head .sidebar-text{display:none;}
+      .nmtg-sb-items .sidebar-link.active{background:rgba(30,58,95,.10);color:#0f2a4d;
+        font-weight:700;position:relative;border-radius:4px;}
+      .nmtg-sb-items .sidebar-link.active::before{content:'';position:absolute;left:-11px;
+        top:4px;bottom:4px;width:3px;border-radius:2px;background:#1e3a5f;}
+      .nmtg-sb-group.has-active > .nmtg-sb-head{color:#0f2a4d;}
+    </style>
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+    <script src="/assets/mes/jms/js/frappe_bridge.js"></script>
+    <script src="/assets/mes/jms/js/base.js"></script>
+    <script src="/assets/mes/jms/vendor/sheetjs/0.20.3/xlsx.full.min.js"></script>
+    <script src="/assets/mes/jms/js/erp-lib.js"></script>
+    <script src="/assets/mes/jms/js/sidebar_erp.js"></script>
+  </head>
+  <body class="has-sidebar">
+    <button class="sidebar-mobile-toggle" type="button" aria-label="Toggle sidebar"
+            onclick="toggleSidebarMobile()"><span aria-hidden="true">&#9776;</span></button>
+
+    <aside id="main-sidebar" class="main-sidebar">
+      <div class="sidebar-top erp-sidebar-top">
+        <div class="erp-current-page">
+          <span class="erp-app-icon erp-current-page-icon" id="erp-current-page-icon" aria-hidden="true">
+            <i class="fa fa-square-o"></i>
+          </span>
+          <span class="erp-app-copy erp-current-page-copy">
+            <strong id="erp-current-page-name">{{ page_title or "NMTG MES" }}</strong>
+          </span>
+        </div>
+      </div>
+
+      <div class="erp-header-menu" id="erp-header-menu" hidden role="menu" aria-label="Page menu">
+        <a href="/mes-app" class="erp-header-menu-item" role="menuitem">
+          <span class="erp-header-menu-icon"><i class="fa fa-home" aria-hidden="true"></i></span>
+          <span>Desktop</span>
+        </a>
+        <div class="erp-header-menu-divider"></div>
+        <button type="button" class="erp-header-menu-item" id="erp-header-reload" role="menuitem">
+          <span class="erp-header-menu-icon"><i class="fa fa-refresh" aria-hidden="true"></i></span>
+          <span>Reload</span>
+        </button>
+        <button type="button" class="erp-header-menu-item" id="erp-header-theme-toggle" role="menuitem">
+          <span class="erp-header-menu-icon"><i class="fa fa-moon-o" id="erp-header-theme-icon" aria-hidden="true"></i></span>
+          <span>Toggle Theme</span>
+        </button>
+        <div class="erp-header-menu-divider"></div>
+        <a href="/api/method/logout" class="erp-header-menu-item erp-header-menu-logout" role="menuitem">
+          <span class="erp-header-menu-icon"><i class="fa fa-sign-out" aria-hidden="true"></i></span>
+          <span>Logout</span>
+        </a>
+      </div>
+
+      <div class="sidebar-links">
+        <div class="erp-sidebar-utilities">
+          <button type="button" class="erp-sidebar-tool" id="erp-sidebar-search-btn" title="Search modules">
+            <span class="sidebar-icon"><i class="fa fa-search" aria-hidden="true"></i></span>
+            <span class="sidebar-text">Search</span>
+            <span class="erp-shortcut">Ctrl+K</span>
+          </button>
+        </div>
+
+        <div class="erp-sidebar-divider"></div>
+
+        <a href="/mes-app" class="sidebar-link" title="Home">
+          <span class="sidebar-icon"><i class="fa fa-home" aria-hidden="true"></i></span>
+          <span class="sidebar-text">Home</span>
+        </a>
+
+        {% for group in sidebar_groups %}
+        <div class="nmtg-sb-group{{ ' is-open has-active' if group.expanded else '' }}" data-group="{{ group.name }}">
+          <button type="button" class="nmtg-sb-head" title="{{ group.name }}" aria-label="{{ group.name }}"
+                  aria-expanded="{{ 'true' if group.expanded else 'false' }}">
+            <span class="sidebar-icon"><i class="fa {{ group.icon }}" aria-hidden="true"></i></span>
+            <span class="sidebar-text">{{ group.name }}</span>
+            <i class="fa fa-angle-down nmtg-sb-chev" aria-hidden="true"></i>
+          </button>
+          <div class="nmtg-sb-items">
+            {% for link in group["items"] %}
+            <a href="{{ link.url }}" class="sidebar-link{{ ' active' if link.active else '' }}"
+               data-page-key="{{ link.key }}" title="{{ link.label }}">
+              <span class="sidebar-icon"><i class="fa {{ link.icon }}" aria-hidden="true"></i></span>
+              <span class="sidebar-text">{{ link.label }}</span>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <button type="button" class="erp-sidebar-collapse" id="erp-sidebar-collapse" title="Collapse sidebar">
+        <span class="sidebar-icon"><i id="erp-sidebar-collapse-icon" class="fa fa-angle-left" aria-hidden="true"></i></span>
+        <span class="sidebar-text">Collapse</span>
+      </button>
+
+      <div class="sidebar-user">
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">{{ full_name }}</div>
+          <div class="sidebar-user-role">{{ user_role }}</div>
+        </div>
+        <a href="/api/method/logout" class="sidebar-logout">
+          <span class="sidebar-icon"><i class="fa fa-sign-out" aria-hidden="true"></i></span>
+          <span class="sidebar-text">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="sidebar-overlay" onclick="toggleSidebarMobile()"></div>
+
+    {% block content %}{% endblock %}
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        var groups = Array.from(document.querySelectorAll('.nmtg-sb-group'));
+        if (!groups.length) return;
+        var storageKey = 'jms_sidebar_groups';
+        function prefs() {
+          try { return JSON.parse(localStorage.getItem(storageKey)) || {}; } catch (e) { return {}; }
+        }
+        var saved = prefs();
+        groups.forEach(function (group) {
+          var name = group.dataset.group;
+          var head = group.querySelector('.nmtg-sb-head');
+          if (group.classList.contains('has-active') || saved[name] === true) {
+            group.classList.add('is-open');
+          }
+          head.addEventListener('click', function () {
+            var state = prefs();
+            state[name] = group.classList.toggle('is-open');
+            head.setAttribute('aria-expanded', String(state[name]));
+            try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
+          });
+        });
+      });
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+  </body>
+</html>

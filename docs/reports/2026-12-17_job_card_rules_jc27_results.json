@@ -1,0 +1,187 @@
+{
+ "inputs": {
+  "process_names": 65,
+  "route_steps": 48993,
+  "routes": 13172,
+  "job_cards": 6,
+  "job_card_stage_rows": 56,
+  "real_reference_names": 67,
+  "synthetic_reference_names": 67
+ },
+ "checks": {
+  "reference names": 202,
+  "canonicalize_pdf_process_candidate": 99170,
+  "JC-27 job card stage lists": 18,
+  "JC-27 routes as PDF lists": 26344,
+  "JC-27 routes with additions": 24000,
+  "JC-27 with process_master refs": 2000,
+  "JC-27 edge cases": 528,
+  "JC-27 random": 5000
+ },
+ "differ_counts": {},
+ "total": 157262,
+ "difference_count": 0,
+ "differences": {},
+ "examples": {
+  "reference names": [
+   {
+    "input": "'process_master=[], processes=65 MES Process'",
+    "output": "('ok', ['Xylar 2+ Xylar(1000 or 1400 Series) - Blue', 'Finish Turning & Parting 2nd Side', 'Glass Bead Blasting Coating', 'Electroless Nickle Plating', 'Cutting & Turning out side', 'CNC Machining 1st Side', 'CNC Machining 2nd Side', 'CNC Machining 3rd Side', 'CNC Machining 2st Side', 'Manganese Phosphate', 'Black Phosphating', 'Surface Treatment', 'Drilling & Tapping', 'punching & surface', 'CNC "
+   },
+   {
+    "input": "'process_master=3,000 routes as p1..p25 rows, processes=65'",
+    "output": "('ok', ['Xylar 2+ Xylar(1000 or 1400 Series) - Blue', 'Finish Turning & Parting 2nd Side', 'Glass Bead Blasting Coating', 'Electroless Nickle Plating', 'Cutting & Turning out side', 'CNC Machining 2nd Side', 'CNC Machining 1st Side', 'CNC Machining 3rd Side', 'CNC Machining 2st Side', 'Manganese Phosphate', 'Black Phosphating', 'Surface Treatment', 'Drilling & Tapping', 'punching & surface', 'CNC "
+   }
+  ],
+  "canonicalize_pdf_process_candidate": [
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 2st Side')",
+    "output": "('ok', 'CNC Machining 2st Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   },
+   {
+    "input": "('real', 'CNC Machining 3rd Side')",
+    "output": "('ok', 'CNC Machining 3rd Side')"
+   }
+  ],
+  "JC-27 job card stage lists": [
+   {
+    "input": "{'case': '0000112398', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check'], 'items': ['NAS 70 - d x 155 x 54 - Outer Race']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112398', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check'], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112398', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check'], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Forging', 'Normalising', 'Rough Turning', 'Drilling', 'Heat Treatment', 'Welding', 'Milling', 'ID Grinding', 'Quality Check', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': '0000112534', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment'], 'items': ['Nut of N4071 ID 62 x OD 110 - C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': '0000112534', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment'], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112534', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment'], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': '0000112615', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store'], 'items': ['Inner Race of NO.sp 45 - 35 x 130 x 36 x 40']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112615', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store'], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112615', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Store'], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Drilling & Tapping', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Inspection', 'Quality Check', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': '0000112646', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store'], 'items': ['Inner Race of NDS 20.sp1 - 20 x 42 x 16']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112646', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store'], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': '0000112646', 'pdf': ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Store'], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Cutting', 'Rough Turning', 'Heat Treatment', 'Keyway', 'ID Grinding', 'OD Grinding', 'Quality Check', 'Quality Check'])"
+   }
+  ],
+  "JC-27 edge cases": [
+   {
+    "input": "{'case': 'empty / real', 'pdf': [], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': 'empty / real', 'pdf': [], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': 'None / real', 'pdf': None, 'items': ['Part A']}",
+    "output": "('err', 'TypeError', \"'NoneType' object is not iterable\")"
+   },
+   {
+    "input": "{'case': 'None / real', 'pdf': None, 'items': ['Part A-C']}",
+    "output": "('err', 'TypeError', \"'NoneType' object is not iterable\")"
+   },
+   {
+    "input": "{'case': 'a string / real', 'pdf': 'Forging', 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'F', 'o', 'r', 'g', 'i', 'n', 'g', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': 'a string / real', 'pdf': 'Forging', 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'F', 'o', 'r', 'g', 'i', 'n', 'g', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': 'tuple / real', 'pdf': ('Forging', 'Slitting'), 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Forging', 'Slitting', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': 'tuple / real', 'pdf': ('Forging', 'Slitting'), 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Forging', 'Slitting', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': 'blanks only / real', 'pdf': ['', ' ', None, '-', 'nan'], 'items': ['Part A']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': 'blanks only / real', 'pdf': ['', ' ', None, '-', 'nan'], 'items': ['Part A-C']}",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Quality Check'])"
+   },
+   {
+    "input": "{'case': 'junk only / real', 'pdf': ['M/c. No', 'M/C. NO.', 'Mch No', 'Machine No 4', 'Shift', 'Operator', 'Date', 'Checked By', 'Issue Qty', 'OK Qty', 'O.K. Qty', 'Rej Qty', 'R/W Qty', 'Hrs', 'Remarks', 'Sign', 'Signature', 'No', 'Process', 'Process Description', 'Sub Contractor', 'Chn No', 'Specia",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Inspection', 'Quality Check', 'Store'])"
+   },
+   {
+    "input": "{'case': 'junk only / real', 'pdf': ['M/c. No', 'M/C. NO.', 'Mch No', 'Machine No 4', 'Shift', 'Operator', 'Date', 'Checked By', 'Issue Qty', 'OK Qty', 'O.K. Qty', 'Rej Qty', 'R/W Qty', 'Hrs', 'Remarks', 'Sign', 'Signature', 'No', 'Process', 'Process Description', 'Sub Contractor', 'Chn No', 'Specia",
+    "output": "('ok', ['Drawing', 'Raw Material', 'Inspection', 'Quality Check'])"
+   }
+  ]
+ }
+}
