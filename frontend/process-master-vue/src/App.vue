@@ -7,6 +7,8 @@ import {
 } from "vue";
 
 import Button from "primevue/button";
+import EditItemDialog from "./EditItemDialog.vue";
+import ChangeLogDialog from "./ChangeLogDialog.vue";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";
 import ProgressSpinner from "primevue/progressspinner";
@@ -33,6 +35,282 @@ const selectionKeys = ref({});
 const selectedItem = ref(null);
 
 const sideMode = ref("");
+
+/* ---------------------------------------------------------
+   CNC / VMC shop planning. The master holds the agreed
+   standard for ONE piece, set by a person. Past runs are
+   shown as reference and never become a master value on
+   their own.
+--------------------------------------------------------- */
+
+const shopSteps = ref({});
+const shopOpen = ref({});
+const shopDraft = ref({});
+const shopError = ref({});
+const shopSaving = ref(false);
+const machineOptions = ref([]);
+
+function splitSeconds(total) {
+    const n = Number(total) || 0;
+    return { min: Math.floor(n / 60), sec: n % 60 };
+}
+
+function fmtSeconds(total) {
+    const n = Number(total) || 0;
+    if (!n) return "-";
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    return m ? m + "m " + s + "s" : s + "s";
+}
+
+function isShopStep(stepNo) {
+    const s = shopSteps.value[stepNo];
+    return !!(s && s.is_shop_process);
+}
+
+function shopSummary(stepNo) {
+    const s = shopSteps.value[stepNo];
+    if (!s) return "not set";
+
+    const parts = [];
+    if (s.cycle_seconds || s.load_unload_seconds) {
+        const c = splitSeconds(s.cycle_seconds);
+        const l = splitSeconds(s.load_unload_seconds);
+        parts.push(c.min + "m " + c.sec + "s cycle");
+        parts.push(l.min + "m " + l.sec + "s load");
+    }
+
+    const main = (s.machines || []).find((m) => m.is_main);
+    if (main) {
+        const alts = (s.machines || []).length - 1;
+        parts.push("on " + main.machine
+            + (alts > 0 ? " +" + alts + " alt" : ""));
+    }
+
+    return parts.length ? parts.join(", ") : "not set";
+}
+
+async function loadMachineOptions() {
+    if (machineOptions.value.length) return;
+    try {
+        const res = await fetch("/api/shop/machines");
+        const data = await res.json();
+        if (data && data.success) machineOptions.value = data.machines || [];
+    } catch (e) {
+        /* the picker simply stays empty */
+    }
+}
+
+function toggleShopStep(stepNo) {
+    const open = !shopOpen.value[stepNo];
+    shopOpen.value = { ...shopOpen.value, [stepNo]: open };
+    if (!open) return;
+
+    const s = shopSteps.value[stepNo] || {};
+    const c = splitSeconds(s.cycle_seconds);
+    const l = splitSeconds(s.load_unload_seconds);
+    shopDraft.value = {
+        ...shopDraft.value,
+        [stepNo]: {
+            cycleMin: c.min, cycleSec: c.sec,
+            loadMin: l.min, loadSec: l.sec,
+            addMachine: null,
+            machines: (s.machines || []).map((m) => ({ ...m }))
+        }
+    };
+    shopError.value = { ...shopError.value, [stepNo]: "" };
+    loadMachineOptions();
+}
+
+function setMainMachine(stepNo, index) {
+    const list = shopDraft.value[stepNo].machines;
+    list.forEach((m, i) => { m.is_main = (i === index); });
+}
+
+function removeMachine(stepNo, index) {
+    const list = shopDraft.value[stepNo].machines;
+    const wasMain = list[index].is_main;
+    list.splice(index, 1);
+    if (wasMain && list.length) list[0].is_main = true;
+}
+
+function addMachine(stepNo) {
+    const draft = shopDraft.value[stepNo];
+    const name = draft.addMachine;
+    if (!name) return;
+    if (!draft.machines.some((m) => m.machine === name)) {
+        draft.machines.push({
+            machine: name,
+            is_main: draft.machines.length === 0,
+            cycle_seconds: 0,
+            observed_cycle_seconds: 0,
+            observed_runs: 0
+        });
+    }
+    draft.addMachine = null;
+}
+
+async function loadShopTimes(itemCode) {
+    shopSteps.value = {};
+    shopOpen.value = {};
+    shopDraft.value = {};
+    shopError.value = {};
+    if (!itemCode) return;
+    try {
+        const res = await fetch(
+            "/api/shop/step_times/" + encodeURIComponent(itemCode)
+        );
+        const data = await res.json();
+        if (!data || !data.success) return;
+        const map = {};
+        for (const s of data.steps || []) map[s.step_no] = s;
+        shopSteps.value = map;
+    } catch (e) {
+        /* the links simply do not appear */
+    }
+}
+
+async function saveShopStep(stepNo) {
+    const code = selectedItem.value && selectedItem.value.item_code;
+    if (!code) return;
+
+    const d = shopDraft.value[stepNo] || {};
+    const cycle = (Number(d.cycleMin) || 0) * 60 + (Number(d.cycleSec) || 0);
+    const load = (Number(d.loadMin) || 0) * 60 + (Number(d.loadSec) || 0);
+
+    shopSaving.value = true;
+    shopError.value = { ...shopError.value, [stepNo]: "" };
+
+    try {
+        const tres = await fetch(
+            "/api/shop/step_times/" + encodeURIComponent(code),
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    steps: [{
+                        step_no: stepNo,
+                        cycle_seconds: cycle,
+                        load_unload_seconds: load
+                    }]
+                })
+            }
+        );
+        const tdata = await tres.json();
+        if (!tdata || !tdata.success) {
+            shopError.value = {
+                ...shopError.value,
+                [stepNo]: (tdata && (tdata.error
+                    || (tdata.errors || []).join(" "))) || "Times not saved"
+            };
+            return;
+        }
+
+        const mres = await fetch(
+            "/api/shop/step_machines/" + encodeURIComponent(code),
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    step_no: stepNo,
+                    machines: (d.machines || []).map((m) => ({
+                        machine: m.machine,
+                        is_main: !!m.is_main,
+                        cycle_seconds: Number(m.cycle_seconds) || 0
+                    }))
+                })
+            }
+        );
+        const mdata = await mres.json();
+        if (!mdata || !mdata.success) {
+            shopError.value = {
+                ...shopError.value,
+                [stepNo]: (mdata && (mdata.error
+                    || (mdata.errors || []).join(" "))) || "Machines not saved"
+            };
+            return;
+        }
+
+        shopSteps.value = {
+            ...shopSteps.value,
+            [stepNo]: {
+                ...(shopSteps.value[stepNo] || {}),
+                cycle_seconds: cycle,
+                load_unload_seconds: load,
+                machines: (d.machines || []).map((m) => ({ ...m }))
+            }
+        };
+        shopOpen.value = { ...shopOpen.value, [stepNo]: false };
+
+        if (typeof window.showToast === "function") {
+            window.showToast("Step " + stepNo + " saved", "success");
+        }
+    } catch (e) {
+        shopError.value = {
+            ...shopError.value, [stepNo]: "Save failed: " + e.message
+        };
+    } finally {
+        shopSaving.value = false;
+    }
+}
+
+watch(
+    () => selectedItem.value && selectedItem.value.item_code,
+    (code) => { loadShopTimes(code); }
+);
+
+const editOpen = ref(false);
+const historyOpen = ref(false);
+
+function openHistory() {
+    if (selectedItem.value) {
+        historyOpen.value = true;
+    }
+}
+
+function openEditItem() {
+    if (selectedItem.value) {
+        editOpen.value = true;
+    }
+}
+
+async function onItemSaved(result) {
+    const code =
+        selectedItem.value &&
+        selectedItem.value.item_code;
+    if (code) {
+        await loadItemDetail(code);
+    }
+    await loadStats();
+    await loadTree({ reset: true });
+
+    const sync =
+        (result && result.route_sync) || {};
+
+    const parts = [];
+    const count = (v) => (v || []).length;
+
+    if (count(sync.synced)) {
+        parts.push(count(sync.synced) + " job card(s) updated");
+    }
+    if (count(sync.active_preserved)) {
+        parts.push(count(sync.active_preserved) + " in progress left as is");
+    }
+    if (count(sync.completed_preserved)) {
+        parts.push(count(sync.completed_preserved) + " completed left as is");
+    }
+    if (count(sync.legacy_deferred)) {
+        parts.push(count(sync.legacy_deferred) + " skipped");
+    }
+
+    const message =
+        "Process Master saved." +
+        (parts.length ? " " + parts.join(", ") + "." : "");
+
+    if (typeof window.showToast === "function") {
+        window.showToast(message, "success");
+    }
+}
 const selectedBomNo = ref("");
 const processFlow = ref([]);
 
@@ -1248,12 +1526,6 @@ watch(
    NAVIGATION
 ========================================================= */
 
-function goOriginal() {
-
-    window.location.href =
-        "/page2";
-}
-
 
 /* =========================================================
    REFRESH
@@ -1311,12 +1583,6 @@ onMounted(
                         Process Master
                     </h1>
 
-                    <Tag
-                        value="Vue + PrimeVue"
-                        severity="info"
-                        rounded
-                    />
-
                 </div>
 
 
@@ -1329,15 +1595,6 @@ onMounted(
 
 
             <div class="pmv-header-actions">
-
-                <Button
-                    label="Original Page"
-                    icon="pi pi-arrow-left"
-                    severity="secondary"
-                    outlined
-                    size="small"
-                    @click="goOriginal"
-                />
 
                 <Button
                     label="Refresh"
@@ -2294,6 +2551,28 @@ onMounted(
                         </div>
 
 
+                        <div
+                            class="pmv-detail-actions"
+                            style="margin: 12px 0 4px"
+                        >
+                            <Button
+                                label="Edit Item / Process"
+                                icon="pi pi-pencil"
+                                size="small"
+                                @click="openEditItem"
+                            />
+
+                            <Button
+                                label="History"
+                                icon="pi pi-history"
+                                size="small"
+                                severity="secondary"
+                                outlined
+                                style="margin-left: 8px"
+                                @click="openHistory"
+                            />
+                        </div>
+
                         <div class="pmv-info-grid">
 
                             <div>
@@ -2371,40 +2650,168 @@ onMounted(
 
 
                             <div
-                                v-if="
-                                    selectedItem
-                                        .processes?.length
-                                "
+                                v-if="selectedItem.processes?.length"
                                 class="pmv-detail-processes"
                             >
-
                                 <div
-                                    v-for="
-                                        process in
-                                        selectedItem.processes
-                                    "
-                                    :key="
-                                        process.step_no +
-                                        ':' +
-                                        process.process_name
-                                    "
-                                    class="pmv-detail-process"
+                                    v-for="process in selectedItem.processes"
+                                    :key="process.step_no + ':' + process.process_name"
+                                    class="pmv-detail-process-wrap"
                                 >
+                                    <div class="pmv-detail-process">
+                                        <span>{{ process.step_no }}</span>
+                                        <strong>{{ process.process_name }}</strong>
+                                    </div>
 
-                                    <span>
-                                        {{
-                                            process.step_no
-                                        }}
-                                    </span>
+                                    <div
+                                        v-if="isShopStep(process.step_no)"
+                                        class="pmv-shop-bar"
+                                    >
+                                        <span class="pmv-shop-summary">
+                                            {{ shopSummary(process.step_no) }}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="pmv-shop-toggle"
+                                            @click="toggleShopStep(process.step_no)"
+                                        >
+                                            <i
+                                                :class="shopOpen[process.step_no]
+                                                    ? 'pi pi-chevron-up'
+                                                    : 'pi pi-chevron-down'"
+                                            ></i>
+                                            {{ shopOpen[process.step_no] ? "Close" : "Shop times" }}
+                                        </button>
+                                    </div>
 
-                                    <strong>
-                                        {{
-                                            process.process_name
-                                        }}
-                                    </strong>
+                                    <div
+                                        v-if="isShopStep(process.step_no) && shopOpen[process.step_no]"
+                                        class="pmv-shop-panel"
+                                    >
+                                        <div class="pmv-shop-trow">
+                                            <span class="pmv-shop-tlabel">Cycle, one piece</span>
+                                            <span class="pmv-shop-time">
+                                                <input type="number" min="0"
+                                                    v-model.number="shopDraft[process.step_no].cycleMin" />
+                                                <span class="pmv-shop-unit">m</span>
+                                                <input type="number" min="0" max="59"
+                                                    v-model.number="shopDraft[process.step_no].cycleSec" />
+                                                <span class="pmv-shop-unit">s</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="pmv-shop-trow">
+                                            <span class="pmv-shop-tlabel">Load / unload</span>
+                                            <span class="pmv-shop-time">
+                                                <input type="number" min="0"
+                                                    v-model.number="shopDraft[process.step_no].loadMin" />
+                                                <span class="pmv-shop-unit">m</span>
+                                                <input type="number" min="0" max="59"
+                                                    v-model.number="shopDraft[process.step_no].loadSec" />
+                                                <span class="pmv-shop-unit">s</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="pmv-shop-trow is-last">
+                                            <span class="pmv-shop-tlabel">OEE average</span>
+                                            <span class="pmv-shop-tref">
+                                                <template v-if="shopSteps[process.step_no].observed_runs">
+                                                    {{ fmtSeconds(shopSteps[process.step_no]
+                                                        .observed_cycle_seconds) }}
+                                                    <em>· {{ shopSteps[process.step_no].observed_runs }}
+                                                        run{{ shopSteps[process.step_no].observed_runs === 1
+                                                            ? "" : "s" }}</em>
+                                                </template>
+                                                <em v-else>no runs recorded</em>
+                                            </span>
+                                        </div>
+
+                                        <div class="pmv-shop-msec">
+                                            <div class="pmv-shop-mhead">Machines</div>
+
+                                            <div
+                                                v-for="(m, mi) in shopDraft[process.step_no].machines"
+                                                :key="m.machine + ':' + mi"
+                                                class="pmv-shop-mrow"
+                                                :class="{ 'is-main': m.is_main }"
+                                            >
+                                                <button
+                                                    type="button"
+                                                    class="pmv-shop-mname"
+                                                    :title="m.is_main
+                                                        ? 'Main machine'
+                                                        : 'Make this the main machine'"
+                                                    @click="setMainMachine(process.step_no, mi)"
+                                                >{{ m.machine }}</button>
+
+                                                <span class="pmv-shop-mref">
+                                                    {{ m.is_main ? "main" : "alt" }}
+                                                    <template v-if="m.observed_runs">
+                                                        · {{ fmtSeconds(m.observed_cycle_seconds) }}
+                                                        over {{ m.observed_runs }}
+                                                        run{{ m.observed_runs === 1 ? "" : "s" }}
+                                                    </template>
+                                                </span>
+
+                                                <input
+                                                    type="number" min="0" placeholder="std"
+                                                    class="pmv-shop-mcycle"
+                                                    v-model.number="m.cycle_seconds"
+                                                    title="Cycle on this machine. Blank uses the standard."
+                                                />
+                                                <span class="pmv-shop-unit">s</span>
+
+                                                <button
+                                                    type="button"
+                                                    class="pmv-shop-mdel"
+                                                    title="Remove this machine"
+                                                    @click="removeMachine(process.step_no, mi)"
+                                                ><i class="pi pi-times"></i></button>
+                                            </div>
+
+                                            <div
+                                                v-if="!shopDraft[process.step_no].machines.length"
+                                                class="pmv-shop-mempty"
+                                            >No machine recorded for this step yet.</div>
+
+                                            <div class="pmv-shop-madd">
+                                                <Select
+                                                    v-model="shopDraft[process.step_no].addMachine"
+                                                    :options="machineOptions"
+                                                    optionLabel="machine_no"
+                                                    optionValue="machine_no"
+                                                    placeholder="Add a machine..."
+                                                    filter
+                                                    class="pmv-shop-mselect"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    class="pmv-shop-cancel"
+                                                    :disabled="!shopDraft[process.step_no].addMachine"
+                                                    @click="addMachine(process.step_no)"
+                                                >Add</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="pmv-shop-actions">
+                                            <small v-if="shopError[process.step_no]" class="pmv-shop-error">
+                                                {{ shopError[process.step_no] }}
+                                            </small>
+                                            <button
+                                                type="button"
+                                                class="pmv-shop-cancel"
+                                                @click="toggleShopStep(process.step_no)"
+                                            >Cancel</button>
+                                            <button
+                                                type="button"
+                                                class="pmv-shop-save"
+                                                :disabled="shopSaving"
+                                                @click="saveShopStep(process.step_no)"
+                                            >{{ shopSaving ? "Saving..." : "Save" }}</button>
+                                        </div>
+                                    </div>
 
                                 </div>
-
                             </div>
 
 
@@ -2669,4 +3076,276 @@ onMounted(
 
     </main>
 
+    <EditItemDialog
+        v-model:visible="editOpen"
+        :item="selectedItem"
+        @saved="onItemSaved"
+    />
+
+    <ChangeLogDialog
+        v-model:visible="historyOpen"
+        :item-code="selectedItem ? selectedItem.item_code : ''"
+    />
 </template>
+
+<style scoped>
+
+/* CNC / VMC shop planning. All colours come from the tokens on
+   .pmv-page so the dark theme works. Type matches the detail column. */
+
+.pmv-detail-process-wrap { display: block; min-width: 0; }
+
+.pmv-shop-bar {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin: 3px 0 5px;
+    padding: 0 7px 0 35px;
+}
+
+.pmv-shop-summary {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--pmv-muted);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.pmv-shop-toggle {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--pmv-blue);
+    white-space: nowrap;
+}
+.pmv-shop-toggle:hover { text-decoration: underline; }
+.pmv-shop-toggle i { font-size: 9px; }
+
+.pmv-shop-panel {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0 0 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--pmv-border);
+    border-radius: 6px;
+    background: var(--pmv-surface);
+}
+
+.pmv-shop-trow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--pmv-border);
+}
+.pmv-shop-trow.is-last { border-bottom: 0; }
+
+.pmv-shop-tlabel {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--pmv-text-2);
+}
+
+.pmv-shop-tref {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pmv-text);
+    font-variant-numeric: tabular-nums;
+}
+.pmv-shop-tref em {
+    font-style: normal;
+    font-weight: 500;
+    color: var(--pmv-muted);
+}
+
+.pmv-shop-time { display: flex; align-items: center; gap: 5px; }
+
+.pmv-shop-time input, .pmv-shop-mcycle {
+    box-sizing: border-box;
+    padding: 4px 7px;
+    border: 1px solid var(--pmv-border-strong);
+    border-radius: 5px;
+    background: var(--pmv-surface);
+    color: var(--pmv-text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.pmv-shop-time input { width: 50px; }
+.pmv-shop-mcycle { width: 58px; font-size: 11px; }
+
+.pmv-shop-time input:focus, .pmv-shop-mcycle:focus {
+    outline: 0;
+    border-color: var(--pmv-blue);
+    box-shadow: 0 0 0 2px var(--pmv-blue-soft);
+}
+.pmv-shop-time input::-webkit-outer-spin-button,
+.pmv-shop-time input::-webkit-inner-spin-button,
+.pmv-shop-mcycle::-webkit-outer-spin-button,
+.pmv-shop-mcycle::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.pmv-shop-time input[type="number"],
+.pmv-shop-mcycle[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.pmv-shop-unit {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--pmv-muted);
+    width: 8px;
+}
+
+.pmv-shop-msec {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--pmv-border);
+}
+
+.pmv-shop-mhead {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--pmv-text-2);
+    margin-bottom: 6px;
+}
+
+.pmv-shop-mrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 5px;
+}
+.pmv-shop-mrow + .pmv-shop-mrow { margin-top: 2px; }
+.pmv-shop-mrow:hover { background: var(--pmv-surface-hover); }
+.pmv-shop-mrow.is-main { background: var(--pmv-green-soft); }
+
+.pmv-shop-mname {
+    flex: 0 0 auto;
+    min-width: 56px;
+    text-align: left;
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--pmv-text);
+    cursor: pointer;
+}
+.pmv-shop-mrow.is-main .pmv-shop-mname { color: var(--pmv-green); }
+.pmv-shop-mname:hover { text-decoration: underline; }
+
+.pmv-shop-mref {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--pmv-muted);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.pmv-shop-mrow.is-main .pmv-shop-mref { color: var(--pmv-green); }
+
+.pmv-shop-mdel {
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    color: var(--pmv-muted);
+    cursor: pointer;
+    padding: 2px 3px;
+    font-size: 10px;
+    line-height: 1;
+}
+.pmv-shop-mdel:hover { color: var(--pmv-orange); }
+
+.pmv-shop-mempty {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--pmv-muted);
+    padding: 4px 6px;
+}
+
+.pmv-shop-madd {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 8px;
+}
+.pmv-shop-madd .pmv-shop-mselect { flex: 1 1 auto; min-width: 0; }
+.pmv-shop-madd .pmv-shop-mselect .p-select-label { font-size: 11px; }
+.pmv-shop-madd .pmv-shop-cancel:disabled { opacity: .5; cursor: default; }
+
+.pmv-shop-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid var(--pmv-border);
+}
+
+.pmv-shop-error {
+    color: var(--pmv-orange);
+    background: var(--pmv-orange-soft);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 10px;
+    font-weight: 500;
+    margin-right: auto;
+    line-height: 1.4;
+}
+
+.pmv-shop-cancel {
+    background: var(--pmv-surface);
+    color: var(--pmv-text-2);
+    border: 1px solid var(--pmv-border-strong);
+    border-radius: 5px;
+    padding: 5px 12px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pmv-shop-cancel:hover { background: var(--pmv-surface-hover); }
+
+.pmv-shop-save {
+    background: var(--pmv-green);
+    color: #fff;
+    border: 1px solid var(--pmv-green);
+    border-radius: 5px;
+    padding: 5px 15px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.pmv-shop-save:hover { filter: brightness(1.08); }
+.pmv-shop-save:disabled { opacity: .6; cursor: default; }
+</style>

@@ -1,0 +1,183 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-12-19 10:54:41.257167",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "review_token",
+  "job_card_no",
+  "so_no",
+  "customer_name",
+  "bom_no",
+  "parent_code",
+  "child_code",
+  "item_name",
+  "source_file",
+  "uploaded_processes",
+  "master_processes",
+  "route_signature",
+  "review_status",
+  "review_decision",
+  "review_remark",
+  "is_resolved",
+  "reviewed_by",
+  "reviewed_at",
+  "preview_payload",
+  "legacy_id"
+ ],
+ "fields": [
+  {
+   "fieldname": "review_token",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Review Token",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "job_card_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Card No",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "so_no",
+   "fieldtype": "Data",
+   "label": "SO No"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "bom_no",
+   "fieldtype": "Data",
+   "label": "BOM No",
+   "search_index": 1
+  },
+  {
+   "fieldname": "parent_code",
+   "fieldtype": "Data",
+   "label": "Parent Code"
+  },
+  {
+   "fieldname": "child_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Child Code",
+   "search_index": 1
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Small Text",
+   "label": "Item Name"
+  },
+  {
+   "fieldname": "source_file",
+   "fieldtype": "Data",
+   "label": "Source File"
+  },
+  {
+   "fieldname": "uploaded_processes",
+   "fieldtype": "JSON",
+   "label": "Uploaded Processes"
+  },
+  {
+   "fieldname": "master_processes",
+   "fieldtype": "JSON",
+   "label": "Master Processes"
+  },
+  {
+   "fieldname": "route_signature",
+   "fieldtype": "Data",
+   "label": "Route Signature",
+   "search_index": 1
+  },
+  {
+   "fieldname": "review_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Review Status",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "review_decision",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Review Decision"
+  },
+  {
+   "fieldname": "review_remark",
+   "fieldtype": "Text",
+   "label": "Review Remark"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_resolved",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Resolved"
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Data",
+   "label": "Reviewed By"
+  },
+  {
+   "fieldname": "reviewed_at",
+   "fieldtype": "Datetime",
+   "label": "Reviewed At"
+  },
+  {
+   "fieldname": "preview_payload",
+   "fieldtype": "JSON",
+   "label": "Preview Payload"
+  },
+  {
+   "fieldname": "legacy_id",
+   "fieldtype": "Int",
+   "label": "Legacy ID",
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-19 10:54:41.257167",
+ "modified_by": "Administrator",
+ "module": "MES",
+ "name": "MES Job Card Upload Review",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

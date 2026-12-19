@@ -291,5 +291,9 @@ add_to_apps_screen = [
 
 website_route_rules = [
     {"from_route": "/mes-app", "to_route": "mes_app"},
+    {"from_route": "/mes-app/process-master", "to_route": "jms_page2_vue"},
+    {"from_route": "/mes-app/ppc", "to_route": "jms_page1"},
+    {"from_route": "/mes-app/data-view", "to_route": "jms_page5_vue"},
+    {"from_route": "/jc_review", "to_route": "jms_jc_review"},
     {"from_route": "/mes-app/<path:app_path>", "to_route": "mes_app"},
 ]

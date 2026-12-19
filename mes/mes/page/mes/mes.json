@@ -1,0 +1,25 @@
+{
+ "content": null,
+ "creation": "2026-12-19 10:36:21.432304",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-19 10:36:21.432304",
+ "modified_by": "Administrator",
+ "module": "MES",
+ "name": "mes",
+ "owner": "Administrator",
+ "page_name": "mes",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "script": null,
+ "shared_page": 0,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "MES",
+ "type": ""
+}

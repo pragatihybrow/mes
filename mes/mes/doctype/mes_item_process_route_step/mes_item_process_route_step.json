@@ -9,7 +9,17 @@
  "field_order": [
   "step_no",
   "mes_process",
-  "legacy_id"
+  "legacy_id",
+  "cycle_seconds",
+  "load_unload_seconds",
+  "shop_plan_section",
+  "plan_with",
+  "setup_minutes",
+  "inspection_every_pcs",
+  "inspection_every_min",
+  "tool_change_every_pcs",
+  "tool_change_every_min",
+  "fixture"
  ],
  "fields": [
   {
@@ -36,6 +46,62 @@
    "in_list_view": 1,
    "label": "Legacy ID (item_processes.id)",
    "read_only": 1
+  },
+  {
+   "description": "Standard time to make one piece.",
+   "fieldname": "cycle_seconds",
+   "fieldtype": "Int",
+   "label": "Cycle Time (sec/piece)"
+  },
+  {
+   "description": "Standard load and unload time for one piece.",
+   "fieldname": "load_unload_seconds",
+   "fieldtype": "Int",
+   "label": "Load/Unload (sec/piece)"
+  },
+  {
+   "fieldname": "shop_plan_section",
+   "fieldtype": "Section Break",
+   "label": "CNC / VMC Shop Planning"
+  },
+  {
+   "default": "Standard",
+   "description": "Which time the planner should use for this step.",
+   "fieldname": "plan_with",
+   "fieldtype": "Select",
+   "label": "Plan With",
+   "options": "Standard\nActual average"
+  },
+  {
+   "description": "Once per batch, not per piece.",
+   "fieldname": "setup_minutes",
+   "fieldtype": "Int",
+   "label": "Setup (min)"
+  },
+  {
+   "fieldname": "inspection_every_pcs",
+   "fieldtype": "Int",
+   "label": "Inspect every (pcs)"
+  },
+  {
+   "fieldname": "inspection_every_min",
+   "fieldtype": "Int",
+   "label": "Inspect every (min)"
+  },
+  {
+   "fieldname": "tool_change_every_pcs",
+   "fieldtype": "Int",
+   "label": "Tool change every (pcs)"
+  },
+  {
+   "fieldname": "tool_change_every_min",
+   "fieldtype": "Int",
+   "label": "Tool change every (min)"
+  },
+  {
+   "fieldname": "fixture",
+   "fieldtype": "Data",
+   "label": "Fixture"
   }
  ],
  "grid_page_length": 50,
@@ -43,7 +109,7 @@
  "istable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-14 15:46:15.573086",
+ "modified": "2026-12-19 17:53:49.572384",
  "modified_by": "Administrator",
  "module": "MES",
  "name": "MES Item Process Route Step",

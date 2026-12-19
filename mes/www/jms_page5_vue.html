@@ -1,0 +1,613 @@
+{% extends "templates/jms_base.html" %}
+{% block title %}
+Data View | NMTG
+{% endblock %}
+
+{% block extra_head %}
+
+<link
+  rel="stylesheet"
+  href="/assets/mes/jms/vue/data-view/data-view.css?v=4abd80bed1d7bbed"
+/>
+
+
+<link rel="stylesheet"
+      href="/assets/mes/jms/css/erp-grid.css?v=20261201_134656" />
+
+<link rel="stylesheet"
+      href="/assets/mes/jms/vue/data-view/data-view-theme.css?v=20261201_134656" />
+{% endblock %}
+
+
+{% block content %}
+
+<div class="main data-vue-host">
+  <!-- NMTG_EXTERNAL_OEE_UPLOAD_RESTORE_V1 -->
+
+{% if can_delete_job_card %}
+
+<style>
+#nmtg-oee-external-upload {
+    font-family: "IBM Plex Sans", sans-serif;
+    margin: 0 0 12px;
+    font-size: 13px;
+}
+
+#nmtg-oee-external-upload summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: auto;
+    padding: 9px 14px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+#nmtg-oee-external-upload summary::-webkit-details-marker {
+    display: none;
+}
+
+#nmtg-oee-external-upload .oee-upload-panel {
+    margin-top: 10px;
+    padding: 16px;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 8px;
+    background: var(--surface, #fff);
+}
+
+#nmtg-oee-external-upload .oee-upload-file {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 12px 0;
+    padding: 12px;
+    border: 1px dashed var(--border, #94a3b8);
+    border-radius: 6px;
+    color: inherit;
+}
+
+#nmtg-oee-external-upload .oee-upload-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#nmtg-oee-external-upload button {
+    padding: 8px 14px;
+    border: 1px solid var(--border, #cbd5e1);
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+#nmtg-oee-external-upload button[type="submit"] {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
+}
+
+#nmtg-oee-external-upload button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+#nmtg-oee-upload-result {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 280px;
+    overflow-y: auto;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+#nmtg-oee-upload-result:empty {
+    display: none;
+}
+</style>
+
+<details id="nmtg-oee-external-upload" style="display:none">
+
+    <summary>
+        <i class="fa fa-upload" aria-hidden="true"></i>
+        Upload Job Card for OEE
+    </summary>
+
+    <div class="oee-upload-panel">
+
+        <strong>External OEE Job Card Upload</strong>
+
+        <p>
+            Required columns: JC No | Item Name | Size | Qty
+        </p>
+
+        <p>
+            Existing external OEE Job Cards may be updated.
+            Normal JMS Job Cards will be skipped.
+        </p>
+
+        <form
+            id="nmtg-oee-upload-form"
+            action="/api/oee-machine/external-jc/upload"
+            method="post"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                id="nmtg-oee-upload-file"
+                class="oee-upload-file"
+                type="file"
+                name="file"
+                accept=".xlsx,.xls,.csv,.html,.htm"
+                aria-label="External OEE Job Card file"
+                required
+            />
+
+            <div class="oee-upload-actions">
+
+                <button
+                    id="nmtg-oee-upload-cancel"
+                    type="button"
+                >
+                    Cancel
+                </button>
+
+                <button
+                    id="nmtg-oee-upload-submit"
+                    type="submit"
+                >
+                    Upload Job Cards
+                </button>
+
+            </div>
+
+        </form>
+
+        <div
+            id="nmtg-oee-upload-result"
+            role="status"
+            aria-live="polite"
+        ></div>
+
+    </div>
+
+</details>
+
+<script>
+(function () {
+
+    const panel = document.getElementById(
+        "nmtg-oee-external-upload"
+    );
+
+    const form = document.getElementById(
+        "nmtg-oee-upload-form"
+    );
+
+    const input = document.getElementById(
+        "nmtg-oee-upload-file"
+    );
+
+    const submit = document.getElementById(
+        "nmtg-oee-upload-submit"
+    );
+
+    const cancel = document.getElementById(
+        "nmtg-oee-upload-cancel"
+    );
+
+    const result = document.getElementById(
+        "nmtg-oee-upload-result"
+    );
+
+    let busy = false;
+
+    cancel.addEventListener("click", function () {
+
+        if (busy) return;
+
+        form.reset();
+        result.textContent = "";
+        panel.open = false;
+    });
+
+    form.addEventListener("submit", async function (event) {
+
+        event.preventDefault();
+
+        if (busy || !input.files.length) return;
+
+        const payload = new FormData(form);
+
+        busy = true;
+
+        submit.disabled = true;
+        cancel.disabled = true;
+        input.disabled = true;
+
+        submit.textContent = "Uploading...";
+        result.textContent = "Processing Job Cards...";
+        result.style.color = "";
+
+        try {
+
+            const response = await fetch(form.action, {
+
+                method: "POST",
+                credentials: "same-origin",
+                body: payload
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.error || "Job Card upload failed."
+                );
+            }
+
+            const skipped = Array.isArray(
+                data.skipped_existing_job_cards
+            ) ? data.skipped_existing_job_cards : [];
+
+            const errors = Array.isArray(data.errors)
+                ? data.errors : [];
+
+            const output = [
+
+                "Upload completed.",
+                "Added: " + (data.inserted ?? 0),
+                "Updated: " + (data.updated ?? 0),
+                "Existing JMS Job Cards skipped: " + skipped.length,
+                "Errors: " + errors.length
+            ];
+
+            if (skipped.length) {
+
+                output.push(
+                    "",
+                    "Skipped Job Cards:",
+                    ...skipped.map(String)
+                );
+            }
+
+            if (errors.length) {
+
+                output.push(
+                    "",
+                    "Upload errors:",
+                    ...errors.map(item =>
+                        typeof item === "string"
+                            ? item
+                            : JSON.stringify(item)
+                    )
+                );
+            }
+
+            result.textContent = output.join("\n");
+
+            result.style.color = errors.length
+                ? "#b45309"
+                : "#16a34a";
+
+            form.reset();
+
+        } catch (error) {
+
+            result.textContent =
+                error.message || "Upload failed.";
+
+            result.style.color = "#dc2626";
+
+        } finally {
+
+            busy = false;
+
+            submit.disabled = false;
+            cancel.disabled = false;
+            input.disabled = false;
+
+            submit.textContent = "Upload Job Cards";
+        }
+    });
+
+})();
+</script>
+
+{% endif %}
+
+<!-- NMTG_EXTERNAL_OEE_UPLOAD_RESTORE_V1_END -->
+<div id="data-view-vue"></div>
+<!-- NMTG_OEE_UPLOAD_TOOLBAR_V2 -->
+
+<style>
+
+#nmtg-oee-external-upload {
+    position: relative;
+    display: none;
+    margin: 0 !important;
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
+#nmtg-oee-external-upload.nmtg-toolbar-ready {
+    display: block !important;
+}
+
+#nmtg-oee-external-upload > summary {
+    margin: 0 !important;
+    min-height: 36px;
+    padding: 7px 12px !important;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+    border-radius: 6px;
+}
+
+#nmtg-oee-external-upload .oee-upload-panel {
+    position: fixed;
+    z-index: 9999;
+    width: min(480px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin: 0 !important;
+    box-shadow: 0 8px 30px rgba(15,23,42,.18);
+    font-size: 13px;
+    text-align: left;
+    white-space: normal;
+}
+
+.nmtg-oee-upload-toolbar {
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    #nmtg-oee-external-upload > summary {
+        font-size: 12px;
+        white-space: normal;
+    }
+}
+
+</style>
+
+<script>
+(function () {
+
+    const root = document.getElementById("data-view-vue");
+
+    const upload = document.getElementById(
+        "nmtg-oee-external-upload"
+    );
+
+    if (!root || !upload) return;
+
+    const summary = upload.querySelector("summary");
+    const panel = upload.querySelector(".oee-upload-panel");
+
+    const originalParent = upload.parentElement;
+
+    let scheduled = false;
+
+    function findSearch() {
+
+        return Array.from(
+            root.querySelectorAll("input[placeholder]")
+        ).find(input =>
+
+            /search\s+jc\s+no/i.test(
+                input.getAttribute("placeholder") || ""
+            ) &&
+            input.getClientRects().length > 0
+
+        );
+    }
+
+    function findToolbar(input) {
+
+        let node = input.parentElement;
+
+        while (node && node !== root) {
+
+            const buttons = Array.from(
+                node.querySelectorAll("button")
+            );
+
+            const hasExcel = buttons.some(button =>
+
+                /^excel$/i.test(
+                    button.textContent.trim()
+                )
+
+            );
+
+            const hasColumns = buttons.some(button =>
+
+                /columns/i.test(
+                    button.textContent.trim()
+                )
+
+            );
+
+            if (hasExcel && hasColumns) {
+                return node;
+            }
+
+            node = node.parentElement;
+        }
+
+        return null;
+    }
+
+    function positionPanel() {
+
+        if (!upload.open || !panel) return;
+
+        const rect = summary.getBoundingClientRect();
+
+        const width = Math.min(
+            480,
+            window.innerWidth - 24
+        );
+
+        const left = Math.max(
+            12,
+            Math.min(
+                rect.left,
+                window.innerWidth - width - 12
+            )
+        );
+
+        const below = window.innerHeight - rect.bottom - 20;
+
+        panel.style.left = left + "px";
+
+        if (below >= 240) {
+
+            panel.style.top = (rect.bottom + 8) + "px";
+            panel.style.bottom = "auto";
+            panel.style.maxHeight = below + "px";
+
+        } else {
+
+            panel.style.top = "auto";
+            panel.style.bottom = Math.max(
+                12,
+                window.innerHeight - rect.top + 8
+            ) + "px";
+
+            panel.style.maxHeight = Math.max(
+                100,
+                rect.top - 20
+            ) + "px";
+        }
+    }
+
+    function placeUpload() {
+
+        const search = findSearch();
+        const toolbar = search && findToolbar(search);
+
+        if (!toolbar) {
+
+            upload.classList.remove("nmtg-toolbar-ready");
+
+            if (upload.parentElement !== originalParent) {
+
+                originalParent.insertBefore(
+                    upload,
+                    root
+                );
+            }
+
+            return;
+        }
+
+        let searchBox = search;
+
+        while (
+            searchBox.parentElement &&
+            searchBox.parentElement !== toolbar
+        ) {
+            searchBox = searchBox.parentElement;
+        }
+
+        if (searchBox.parentElement !== toolbar)
+            return;
+
+        if (
+            upload.parentElement !== toolbar ||
+            searchBox.nextElementSibling !== upload
+        ) {
+
+            searchBox.insertAdjacentElement(
+                "afterend",
+                upload
+            );
+        }
+
+        toolbar.classList.add(
+            "nmtg-oee-upload-toolbar"
+        );
+
+        upload.classList.add("nmtg-toolbar-ready");
+
+        positionPanel();
+    }
+
+    function schedule() {
+
+        if (scheduled) return;
+
+        scheduled = true;
+
+        requestAnimationFrame(function () {
+            scheduled = false;
+            placeUpload();
+        });
+    }
+
+    const observer = new MutationObserver(schedule);
+
+    observer.observe(root, {
+        childList: true,
+        subtree: true
+    });
+
+    upload.addEventListener("toggle", positionPanel);
+
+    window.addEventListener("resize", schedule);
+
+    window.addEventListener(
+        "scroll",
+        positionPanel,
+        true
+    );
+
+    schedule();
+
+})();
+</script>
+
+<!-- NMTG_OEE_UPLOAD_TOOLBAR_V2_END -->
+</div>
+
+{% endblock %}
+
+
+{% block extra_scripts %}
+
+<script>
+  window.NMTG_DATA_VIEW = {
+    dispatchAccess:
+      {{ 'true' if dispatch_access else 'false' }},
+
+    // NMTG_AUTHORIZED_DELETE_V1
+    canDeleteJobCard:
+      {{ can_delete_job_card | default(false) | tojson }},
+
+    role:
+      {{ user_role | tojson }}
+  };
+</script>
+
+<script>
+  window.JMS_CURRENT_USERNAME = {{ user | tojson }};
+  window.JMS_CURRENT_USER = window.JMS_CURRENT_USERNAME;
+  window.JMS_USER_ROLE = {{ user_role | tojson }};
+</script>
+<script
+  type="module"
+  src="/assets/mes/jms/vue/data-view/data-view.js?v=4abd80bed1d7bbed"
+></script>
+
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "templates/jms_base.html" %}
+{% block title %}Job Card Upload Review | NMTG{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="/assets/mes/jms/css/jc_review.css?v={{ asset_version }}" />
+{% endblock %}
+
+{% block content %}
+<div class="main review-page-shell">
+  <div class="page-header review-page-header">
+    <div>
+      <div class="review-breadcrumb">JMS &rsaquo; Job Card Entry &rsaquo; Upload Review</div>
+      <h1>Job Card Upload Review</h1>
+      <p>Review uploaded process routes against Process Master before import.</p>
+    </div>
+    <div class="review-header-actions">
+      <a href="/mes-app/ppc" class="btn-cancel">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i>&nbsp;Back to Entry
+      </a>
+      <button id="import-all-btn" class="btn-submit" onclick="openImportModal()" disabled>
+        <i class="fa fa-cloud-upload" aria-hidden="true"></i>&nbsp;
+        <span id="import-all-label">Import Ready</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="batch-info-bar" id="batch-info-bar" style="display:none">
+    <i class="fa fa-file-text-o" aria-hidden="true"></i>
+    <span id="batch-files-display">&mdash;</span>
+    <span class="batch-sep">&middot;</span>
+    <span>Token: <span class="batch-token" id="batch-token-display">&mdash;</span></span>
+    <span class="batch-sep">&middot;</span>
+    <span id="batch-count-display">&mdash;</span>
+  </div>
+
+  <div id="loading-state" class="review-loading">
+    <div class="review-spinner"></div>
+    <p>Loading review batch&hellip;</p>
+  </div>
+
+  <div id="error-state" class="review-error-state" style="display:none">
+    <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+    <p id="error-message">Could not load review batch.</p>
+    <button class="btn-primary" onclick="loadBatch()">
+      <i class="fa fa-refresh" aria-hidden="true"></i>&nbsp;Retry
+    </button>
+  </div>
+
+  <div id="main-content" style="display:none">
+    <div class="review-stat-grid" id="stat-grid"></div>
+
+    <div class="review-filter-bar">
+      <div class="review-search-wrap">
+        <i class="fa fa-search" aria-hidden="true"></i>
+        <input type="text" id="search-input"
+               placeholder="Search Job Card, BOM, Parent, Child or Item..."
+               oninput="applyFilter()" autocomplete="off" />
+      </div>
+      <button class="btn-cancel btn-sm" id="clear-filter-btn"
+              onclick="clearFilter()" style="display:none">
+        <i class="fa fa-times" aria-hidden="true"></i>&nbsp;Clear
+      </button>
+      <span class="filter-count-label" id="filter-count"></span>
+    </div>
+
+    <section class="review-work-section needs-review-section">
+      <div class="review-section-head">
+        <div>
+          <div class="review-section-title">Needs Review</div>
+          <div class="review-section-copy" id="needs-review-copy">Records that need a route decision before import.</div>
+        </div>
+        <span class="review-section-count danger" id="needs-review-count">0 pending</span>
+      </div>
+      <div class="card review-card-flat">
+        <div class="review-table-wrap">
+          <table class="review-table">
+            <tbody id="review-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="review-work-section" id="ready-import-section" style="display:none">
+      <div class="review-section-head">
+        <div>
+          <div class="review-section-title">Ready to Import</div>
+          <div class="review-section-copy">Resolved Job Cards ready for final import.</div>
+        </div>
+        <span class="review-section-count success" id="ready-import-count">0 ready</span>
+      </div>
+      <div class="card review-card-flat">
+        <div class="review-table-wrap">
+          <table class="review-table">
+            <tbody id="ready-import-body-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="review-work-section previously-approved-section" id="previously-approved-section" style="display:none">
+      <button type="button" class="review-collapse-head" id="previously-approved-toggle"
+              onclick="togglePreviouslyApproved()" aria-expanded="false">
+        <span class="review-collapse-left">
+          <i class="fa fa-chevron-right" id="previously-approved-icon" aria-hidden="true"></i>
+          <span>
+            <span class="review-section-title">Previously Approved</span>
+            <span class="review-section-copy">Matching routes already approved in an earlier review.</span>
+          </span>
+        </span>
+        <span class="review-section-count reused" id="previously-approved-count">0 ready</span>
+      </button>
+      <div id="previously-approved-body" hidden>
+        <div class="card review-card-flat">
+          <div class="review-table-wrap">
+            <table class="review-table">
+              <tbody id="previously-approved-body-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="panel-overlay" class="panel-overlay" onclick="closePanel()"></div>
+<aside id="review-panel" class="review-panel" role="complementary" aria-label="Review detail">
+  <div class="panel-header">
+    <div class="panel-header-left">
+      <div class="panel-jc-no" id="panel-jc-no">&mdash;</div>
+      <div class="panel-mode-label" id="panel-mode-label">Review detail</div>
+    </div>
+    <button class="panel-close-btn" onclick="closePanel()" aria-label="Close panel">
+      <i class="fa fa-times" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="panel-toast-bar" id="panel-toast-bar" role="status">
+    <i class="fa fa-check-circle" id="panel-toast-icon" aria-hidden="true"></i>
+    <span id="panel-toast-msg"></span>
+  </div>
+  <div class="panel-body" id="panel-body"></div>
+  <div class="panel-footer" id="panel-footer"></div>
+</aside>
+
+<div class="modal-overlay" id="import-confirm-modal">
+  <div class="modal review-import-modal">
+    <div class="modal-header">
+      <h2><i class="fa fa-cloud-upload" aria-hidden="true"></i>&nbsp;Confirm Import</h2>
+      <button class="modal-close" onclick="closeImportModal()"><i class="fa fa-times"></i></button>
+    </div>
+    <p id="import-confirm-msg">The following Job Cards will be imported:</p>
+    <div class="import-list" id="import-confirm-list"></div>
+    <div id="import-pending-warning" class="import-pending-warning" style="display:none">
+      <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+      <span id="import-pending-warning-text"></span> records still have unresolved issues and will not be imported.
+    </div>
+    <div class="review-modal-actions">
+      <button class="btn-cancel" onclick="closeImportModal()">Cancel</button>
+      <button class="btn-success" id="import-confirm-btn" onclick="confirmImport()">
+        <i class="fa fa-check" aria-hidden="true"></i>&nbsp;Import Now
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/assets/mes/jms/js/jc_review.js?v={{ asset_version }}"></script>
+{% endblock %}

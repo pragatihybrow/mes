@@ -10,7 +10,10 @@
  "field_order": [
   "process_name",
   "default_days",
-  "legacy_id"
+  "legacy_id",
+  "shop_section",
+  "is_shop_process",
+  "op_type"
  ],
  "fields": [
   {
@@ -32,13 +35,31 @@
    "fieldtype": "Int",
    "label": "Legacy ID (processes.id)",
    "read_only": 1
+  },
+  {
+   "fieldname": "shop_section",
+   "fieldtype": "Section Break",
+   "label": "CNC / VMC Shop"
+  },
+  {
+   "default": "0",
+   "description": "Only these steps get the shop panel in Process Master.",
+   "fieldname": "is_shop_process",
+   "fieldtype": "Check",
+   "label": "Planned in CNC/VMC Shop"
+  },
+  {
+   "fieldname": "op_type",
+   "fieldtype": "Select",
+   "label": "Operation Type",
+   "options": "\nTURN\nMILL"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-14 15:44:09.532255",
+ "modified": "2026-12-19 14:22:25.756602",
  "modified_by": "Administrator",
  "module": "MES",
  "name": "MES Process",
