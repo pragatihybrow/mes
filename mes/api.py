@@ -965,6 +965,24 @@ def _review_compare(**kwargs):
 # route table: (pattern, allowed methods, handler)
 # --------------------------------------------------------------------------
 
+def _shop_tool_list(**kwargs):
+    from mes.shop_master import tool_list
+
+    return tool_list(**kwargs)
+
+
+def _shop_create_tool(**kwargs):
+    from mes.shop_master import create_tool
+
+    return create_tool(**kwargs)
+
+
+def _shop_save_step_tools(item_code, **kwargs):
+    from mes.shop_master import save_step_tools
+
+    return save_step_tools(item_code, **kwargs)
+
+
 def _shop_machine_list(**kwargs):
     from mes.shop_master import machine_list
 
@@ -990,6 +1008,8 @@ def _shop_save_step_times(item_code, **kwargs):
 
 
 ROUTES = [
+    (r"/api/wo/list", ("GET",), lambda *x, **k: _wo_list(*x, **k)),
+    (r"/api/wo/detail/(.+)", ("GET",), lambda *x, **k: _wo_detail(*x, **k)),
     (r"/api/bom/stats", ("GET",), bom_stats),
     (r"/api/bom/processes", ("GET",), bom_processes),
     (r"/api/bom/bom_tree_nested", ("GET",), bom_tree_nested),
@@ -1011,9 +1031,24 @@ ROUTES = [
     (r"/api/shop/step_times/([^/]+)", ("POST",), _shop_save_step_times),
     (r"/api/shop/machines", ("GET",), _shop_machine_list),
     (r"/api/shop/step_machines/([^/]+)", ("POST",), _shop_save_step_machines),
+    (r"/api/shop/tools", ("GET",), _shop_tool_list),
+    (r"/api/shop/tool", ("POST",), _shop_create_tool),
+    (r"/api/shop/step_tools/([^/]+)", ("POST",), _shop_save_step_tools),
     (r"/api/job_card/review/batch/([^/]+)", ("GET",), _review_batch),
     (r"/api/job_card/review/recheck/([^/]+)", ("POST",), _review_recheck),
     (r"/api/job_card/review/create_process_master/([^/]+)", ("POST",), _review_create_process_master),
     (r"/api/job_card/review/update_process_master/([^/]+)", ("POST",), _review_update_process_master),
     (r"/api/job_card/review/update/([^/]+)", ("POST",), _review_update),
 ]
+
+
+def _wo_list(**kwargs):
+    from mes.work_order_view import wo_list
+
+    return wo_list(**kwargs)
+
+
+def _wo_detail(name, **kwargs):
+    from mes.work_order_view import wo_detail
+
+    return wo_detail(name, **kwargs)

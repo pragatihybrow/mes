@@ -49,6 +49,7 @@ const shopDraft = ref({});
 const shopError = ref({});
 const shopSaving = ref(false);
 const machineOptions = ref([]);
+const toolOptions = ref([]);
 
 function splitSeconds(total) {
     const n = Number(total) || 0;
@@ -68,26 +69,46 @@ function isShopStep(stepNo) {
     return !!(s && s.is_shop_process);
 }
 
+function shortTime(total) {
+    const n = Number(total) || 0;
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    if (m && s) return m + "m " + s + "s";
+    if (m) return m + "m";
+    return s + "s";
+}
+
 function shopSummary(stepNo) {
     const s = shopSteps.value[stepNo];
     if (!s) return "not set";
 
     const parts = [];
+    if (s.setup_minutes) {
+        parts.push(s.setup_minutes + "m setup");
+    }
     if (s.cycle_seconds || s.load_unload_seconds) {
-        const c = splitSeconds(s.cycle_seconds);
-        const l = splitSeconds(s.load_unload_seconds);
-        parts.push(c.min + "m " + c.sec + "s cycle");
-        parts.push(l.min + "m " + l.sec + "s load");
+        parts.push(shortTime(s.cycle_seconds) + " cycle");
+        parts.push(shortTime(s.load_unload_seconds) + " load");
     }
 
+    const tail = [];
     const main = (s.machines || []).find((m) => m.is_main);
     if (main) {
         const alts = (s.machines || []).length - 1;
-        parts.push("on " + main.machine
+        tail.push(main.machine
+            + (main.machine_name ? " " + main.machine_name : "")
             + (alts > 0 ? " +" + alts + " alt" : ""));
     }
 
-    return parts.length ? parts.join(", ") : "not set";
+    const toolCount = (s.tool_lines || []).length;
+    if (toolCount) {
+        tail.push(toolCount + " tool" + (toolCount === 1 ? "" : "s"));
+    }
+
+    const head = parts.join(" \u00b7 ");
+    const foot = tail.join(" \u00b7 ");
+    if (head && foot) return head + "\n" + foot;
+    return head || foot || "not set";
 }
 
 async function loadMachineOptions() {
@@ -95,7 +116,13 @@ async function loadMachineOptions() {
     try {
         const res = await fetch("/api/shop/machines");
         const data = await res.json();
-        if (data && data.success) machineOptions.value = data.machines || [];
+        if (data && data.success) {
+            machineOptions.value = (data.machines || []).map((m) => ({
+                ...m,
+                label: m.machine_no
+                    + (m.machine_name ? "  " + m.machine_name : "")
+            }));
+        }
     } catch (e) {
         /* the picker simply stays empty */
     }
@@ -112,14 +139,102 @@ function toggleShopStep(stepNo) {
     shopDraft.value = {
         ...shopDraft.value,
         [stepNo]: {
+            setupMin: s.setup_minutes || 0,
             cycleMin: c.min, cycleSec: c.sec,
             loadMin: l.min, loadSec: l.sec,
             addMachine: null,
-            machines: (s.machines || []).map((m) => ({ ...m }))
+            machines: (s.machines || []).map((m) => ({ ...m })),
+            addToolLine: null,
+            toolLines: (s.tool_lines || []).map((l) => ({
+                qty_per_piece: l.qty_per_piece,
+                uom: l.uom || "",
+                tools: (l.tools || []).map((t) => ({ ...t })),
+                adding: false,
+                addTool: null
+            }))
         }
     };
     shopError.value = { ...shopError.value, [stepNo]: "" };
     loadMachineOptions();
+    loadToolOptions();
+}
+
+async function loadToolOptions() {
+    if (toolOptions.value.length) return;
+    try {
+        const res = await fetch("/api/shop/tools");
+        const data = await res.json();
+        if (data && data.success) toolOptions.value = data.tools || [];
+    } catch (e) {
+        /* the picker simply stays empty */
+    }
+}
+
+/* A picked value is a tool code. A typed value is a new tool name, which
+   goes into the master first so it is there next time. */
+async function resolveTool(value) {
+    const raw = (value || "").trim();
+    if (!raw) return null;
+
+    const known = toolOptions.value.find(
+        (t) => t.tool_code === raw || t.label === raw);
+    if (known) return {
+        tool: known.tool_code,
+        tool_name: known.tool_name,
+        life_unit: known.life_unit || ""
+    };
+
+    const res = await fetch("/api/shop/tool", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool_name: raw })
+    });
+    const data = await res.json();
+    if (!data || !data.success) return null;
+
+    if (!toolOptions.value.some((t) => t.tool_code === data.tool)) {
+        toolOptions.value = [...toolOptions.value, {
+            tool_code: data.tool,
+            tool_name: data.tool_name,
+            label: data.tool + " - " + data.tool_name
+        }];
+    }
+    return {
+        tool: data.tool,
+        tool_name: data.tool_name,
+        life_unit: data.life_unit || ""
+    };
+}
+
+async function addToolLine(stepNo) {
+    const draft = shopDraft.value[stepNo];
+    const picked = await resolveTool(draft.addToolLine);
+    if (!picked) return;
+    draft.toolLines.push({
+        qty_per_piece: 1,
+        uom: "",
+        tools: [picked],
+        adding: false,
+        addTool: null
+    });
+    draft.addToolLine = null;
+}
+
+async function addAlternative(stepNo, lineIndex) {
+    const line = shopDraft.value[stepNo].toolLines[lineIndex];
+    const picked = await resolveTool(line.addTool);
+    if (!picked) return;
+    if (!line.tools.some((t) => t.tool === picked.tool)) {
+        line.tools.push(picked);
+    }
+    line.addTool = null;
+    line.adding = false;
+}
+
+function removeTool(stepNo, lineIndex, toolIndex) {
+    const lines = shopDraft.value[stepNo].toolLines;
+    lines[lineIndex].tools.splice(toolIndex, 1);
+    if (!lines[lineIndex].tools.length) lines.splice(lineIndex, 1);
 }
 
 function setMainMachine(stepNo, index) {
@@ -190,6 +305,7 @@ async function saveShopStep(stepNo) {
                 body: JSON.stringify({
                     steps: [{
                         step_no: stepNo,
+                        setup_minutes: Number(d.setupMin) || 0,
                         cycle_seconds: cycle,
                         load_unload_seconds: load
                     }]
@@ -231,19 +347,58 @@ async function saveShopStep(stepNo) {
             return;
         }
 
+        const toolRes = await fetch(
+            "/api/shop/step_tools/" + encodeURIComponent(code),
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    step_no: stepNo,
+                    lines: ((shopDraft.value[stepNo] || {}).toolLines || []).map((l) => ({
+                        qty_per_piece: Number(l.qty_per_piece) || 0,
+                        uom: l.uom || "",
+                        tools: l.tools.map((t) => t.tool)
+                    }))
+                })
+            }
+        );
+        const toolData = await toolRes.json();
+        if (!toolData || !toolData.success) {
+            shopError.value = {
+                ...shopError.value,
+                [stepNo]: (toolData && (toolData.error
+                    || (toolData.errors || []).join(" "))) || "Tools not saved"
+            };
+            return;
+        }
+
         shopSteps.value = {
             ...shopSteps.value,
             [stepNo]: {
                 ...(shopSteps.value[stepNo] || {}),
+                setup_minutes: Number(d.setupMin) || 0,
                 cycle_seconds: cycle,
                 load_unload_seconds: load,
-                machines: (d.machines || []).map((m) => ({ ...m }))
+                machines: (d.machines || []).map((m) => ({ ...m })),
+                tool_lines: (d.toolLines || []).map((l) => ({
+                    line_no: 0,
+                    qty_per_piece: Number(l.qty_per_piece) || 0,
+                    uom: l.uom || "",
+                    tools: l.tools.map((t) => ({ ...t }))
+                }))
             }
         };
         shopOpen.value = { ...shopOpen.value, [stepNo]: false };
 
         if (typeof window.showToast === "function") {
-            window.showToast("Step " + stepNo + " saved", "success");
+            const shopPname = (shopSteps.value[stepNo]
+                && shopSteps.value[stepNo].process_name) || "";
+            window.showToast(
+                "Step " + stepNo
+                    + (shopPname ? " - " + shopPname : "")
+                    + " saved",
+                "success"
+            );
         }
     } catch (e) {
         shopError.value = {
@@ -2689,6 +2844,15 @@ onMounted(
                                         class="pmv-shop-panel"
                                     >
                                         <div class="pmv-shop-trow">
+                                            <span class="pmv-shop-tlabel">Setup, first piece only</span>
+                                            <span class="pmv-shop-time">
+                                                <input type="number" min="0" step="1"
+                                                    v-model.number="shopDraft[process.step_no].setupMin" />
+                                                <span class="pmv-shop-unit">min</span>
+                                            </span>
+                                        </div>
+
+                                        <div class="pmv-shop-trow">
                                             <span class="pmv-shop-tlabel">Cycle, one piece</span>
                                             <span class="pmv-shop-time">
                                                 <input type="number" min="0"
@@ -2744,6 +2908,11 @@ onMounted(
                                                     @click="setMainMachine(process.step_no, mi)"
                                                 >{{ m.machine }}</button>
 
+                                                <span
+                                                    v-if="m.machine_name"
+                                                    class="pmv-shop-mmodel"
+                                                >{{ m.machine_name }}</span>
+
                                                 <span class="pmv-shop-mref">
                                                     {{ m.is_main ? "main" : "alt" }}
                                                     <template v-if="m.observed_runs">
@@ -2778,7 +2947,7 @@ onMounted(
                                                 <Select
                                                     v-model="shopDraft[process.step_no].addMachine"
                                                     :options="machineOptions"
-                                                    optionLabel="machine_no"
+                                                    optionLabel="label"
                                                     optionValue="machine_no"
                                                     placeholder="Add a machine..."
                                                     filter
@@ -2789,6 +2958,107 @@ onMounted(
                                                     class="pmv-shop-cancel"
                                                     :disabled="!shopDraft[process.step_no].addMachine"
                                                     @click="addMachine(process.step_no)"
+                                                >Add</button>
+                                            </div>
+                                        </div>
+
+                                        <div class="pmv-shop-tsec">
+                                            <div class="pmv-shop-mhead">
+                                                Tools
+                                                <small>one line per tool; "or" means any one will do</small>
+                                            </div>
+
+                                            <div
+                                                v-for="(line, li) in shopDraft[process.step_no].toolLines"
+                                                :key="'tl' + li"
+                                                class="pmv-shop-tline"
+                                            >
+                                                <div
+                                                    v-for="(t, ti) in line.tools"
+                                                    :key="t.tool + ':' + ti"
+                                                    class="pmv-shop-trow2"
+                                                >
+                                                    <template v-if="ti === 0">
+                                                        <input
+                                                            type="number" min="0" step="any"
+                                                            class="pmv-shop-tqty"
+                                                            v-model.number="shopDraft[process.step_no].toolLines[li].qty_per_piece"
+                                                            title="Tool life consumed to make one piece"
+                                                        />
+                                                        <span class="pmv-shop-unit">x</span>
+                                                    </template>
+                                                    <span v-else class="pmv-shop-tor">or</span>
+
+                                                    <span class="pmv-shop-tname">{{ t.tool_name || t.tool }}</span>
+
+                                                    <span
+                                                        v-if="ti === 0"
+                                                        class="pmv-shop-tuom"
+                                                        title="Life unit, from the tool master"
+                                                    >{{ (line.tools[0] && line.tools[0].life_unit) || "-" }}</span>
+
+                                                    <button
+                                                        type="button"
+                                                        class="pmv-shop-mdel"
+                                                        title="Remove this tool"
+                                                        @click="removeTool(process.step_no, li, ti)"
+                                                    ><i class="pi pi-times"></i></button>
+                                                </div>
+
+                                                <div class="pmv-shop-talt">
+                                                    <template v-if="line.adding">
+                                                        <Select
+                                                            v-model="line.addTool"
+                                                            :options="toolOptions"
+                                                            optionLabel="label"
+                                                            optionValue="tool_code"
+                                                            placeholder="Pick a tool..."
+                                                            filter
+                                                            editable
+                                                            class="pmv-shop-tselect"
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            class="pmv-shop-cancel"
+                                                            :disabled="!line.addTool || shopSaving"
+                                                            @click="addAlternative(process.step_no, li)"
+                                                        >Add</button>
+                                                        <button
+                                                            type="button"
+                                                            class="pmv-shop-linkbtn"
+                                                            @click="line.adding = false"
+                                                        >Cancel</button>
+                                                    </template>
+                                                    <button
+                                                        v-else
+                                                        type="button"
+                                                        class="pmv-shop-linkbtn"
+                                                        @click="line.adding = true"
+                                                    >+ alternative</button>
+                                                </div>
+                                            </div>
+
+                                            <div
+                                                v-if="!shopDraft[process.step_no].toolLines.length"
+                                                class="pmv-shop-mempty"
+                                            >No tools recorded for this step yet.</div>
+
+                                            <div class="pmv-shop-madd">
+                                                <Select
+                                                    v-model="shopDraft[process.step_no].addToolLine"
+                                                    :options="toolOptions"
+                                                    optionLabel="label"
+                                                    optionValue="tool_code"
+                                                    placeholder="Add a tool line, or type a new tool..."
+                                                    filter
+                                                    editable
+                                                    class="pmv-shop-tselect"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    class="pmv-shop-cancel"
+                                                    :disabled="!shopDraft[process.step_no].addToolLine || shopSaving"
+                                                    @click="addToolLine(process.step_no)"
                                                 >Add</button>
                                             </div>
                                         </div>
@@ -3348,4 +3618,181 @@ onMounted(
 }
 .pmv-shop-save:hover { filter: brightness(1.08); }
 .pmv-shop-save:disabled { opacity: .6; cursor: default; }
+
+/* tools */
+.pmv-shop-tsec {
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid var(--pmv-border);
+}
+
+.pmv-shop-tline {
+    border: 1px solid var(--pmv-border);
+    border-radius: 5px;
+    padding: 5px 7px;
+    margin-bottom: 5px;
+}
+
+.pmv-shop-trow2 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.pmv-shop-trow2 + .pmv-shop-trow2 { margin-top: 3px; }
+
+.pmv-shop-tqty {
+    box-sizing: border-box;
+    width: 44px;
+    padding: 4px 6px;
+    border: 1px solid var(--pmv-border-strong);
+    border-radius: 4px;
+    background: var(--pmv-surface);
+    color: var(--pmv-text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.pmv-shop-tqty:focus {
+    outline: 0;
+    border-color: var(--pmv-blue);
+    box-shadow: 0 0 0 2px var(--pmv-blue-soft);
+}
+.pmv-shop-tqty::-webkit-outer-spin-button,
+.pmv-shop-tqty::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.pmv-shop-tqty[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.pmv-shop-tor {
+    width: 50px;
+    flex: 0 0 50px;
+    text-align: right;
+    font-size: 10px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--pmv-muted);
+}
+
+.pmv-shop-tname {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--pmv-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pmv-shop-tuom {
+    box-sizing: border-box;
+    width: 54px;
+    padding: 4px 6px;
+    border: 1px solid var(--pmv-border-strong);
+    border-radius: 4px;
+    background: var(--pmv-surface);
+    color: var(--pmv-text);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+}
+.pmv-shop-tuom:focus {
+    outline: 0;
+    border-color: var(--pmv-blue);
+    box-shadow: 0 0 0 2px var(--pmv-blue-soft);
+}
+
+.pmv-shop-talt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    padding-left: 50px;
+}
+
+.pmv-shop-linkbtn {
+    border: 0;
+    background: none;
+    padding: 0;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--pmv-blue);
+    cursor: pointer;
+}
+.pmv-shop-linkbtn:hover { text-decoration: underline; }
+
+.pmv-shop-tselect { flex: 1 1 auto; min-width: 0; }
+.pmv-shop-tselect .p-select-label,
+.pmv-shop-tselect input { font-size: 11px; }
+
+.pmv-shop-mmodel {
+    flex: 0 1 auto;
+    min-width: 0;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--pmv-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 160px;
+}
+
+.pmv-shop-summary {
+    white-space: pre-line;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.45;
+}
+
+.pmv-shop-mrow {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.pmv-shop-mref {
+    flex: 1 0 100%;
+    order: 10;
+    padding-top: 1px;
+}
+
+.pmv-shop-mmodel {
+    flex: 1 1 auto;
+    max-width: none;
+}
+
+.pmv-shop-tuom {
+    flex: 0 0 auto;
+    width: auto;
+    border: 0;
+    background: none;
+    padding: 4px 2px;
+    color: var(--pmv-muted);
+    white-space: nowrap;
+}
+
+.pmv-shop-trow2 {
+    flex-wrap: nowrap;
+}
+
+.pmv-shop-trow2 .pmv-shop-tname {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pmv-shop-trow2 .pmv-shop-mdel {
+    flex: 0 0 auto;
+    font-size: 11px;
+    line-height: 1;
+    padding: 2px 3px;
+}
 </style>

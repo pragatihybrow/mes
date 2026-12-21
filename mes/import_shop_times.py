@@ -83,6 +83,7 @@ def run(apply=0, min_runs=1):
     print("  measured item/process pairs from OEE: %d" % len(measured))
 
     written = 0
+    locked_skipped = 0
     matched_rows = 0
     no_route = 0
     not_shop = {}
@@ -96,7 +97,8 @@ def run(apply=0, min_runs=1):
         process_name = incoming_process_name(m["process_name"])
 
         steps = frappe.db.sql(
-            "select name, step_no from " + ST
+            "select name, step_no,"
+            " coalesce(times_set_by_user, 0) as locked from " + ST
             + " where parent = %s and mes_process = %s",
             (m["item_code"], process_name), as_dict=True)
 
@@ -106,6 +108,13 @@ def run(apply=0, min_runs=1):
 
         if process_name not in shop:
             not_shop[process_name] = not_shop.get(process_name, 0) + 1
+            continue
+
+        locked_n = sum(1 for s in steps if s["locked"])
+        if locked_n:
+            locked_skipped += locked_n
+            steps = [s for s in steps if not s["locked"]]
+        if not steps:
             continue
 
         matched_rows += len(steps)
@@ -126,6 +135,7 @@ def run(apply=0, min_runs=1):
     print("  route steps that would be filled : %d" % matched_rows)
     print("  actually written                 : %d" % written)
     print("  no matching route step           : %d" % no_route)
+    print("  left alone, set by a person      : %d" % locked_skipped)
     if thin:
         print("  below min_runs=%d                 : %d" % (min_runs, thin))
 

@@ -19,7 +19,8 @@
   "observed_load_seconds",
   "observed_runs",
   "first_run",
-  "last_run"
+  "last_run",
+  "set_by_user"
  ],
  "fields": [
   {
@@ -99,13 +100,20 @@
    "fieldtype": "Date",
    "label": "Last Run",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "This machine list was curated by a person. Imports will not touch this step.",
+   "fieldname": "set_by_user",
+   "fieldtype": "Check",
+   "label": "Set By User"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-19 17:28:15.666491",
+ "modified": "2026-12-21 13:51:54.345468",
  "modified_by": "Administrator",
  "module": "MES",
  "name": "MES Item Process Machine",

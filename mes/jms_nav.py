@@ -11,12 +11,14 @@ HOME_ROUTE = "/mes-app/process-master"
 
 # key -> (label, fa icon, route under /mes-app)
 PAGES = {
+    "wo_view": ("Job Card", "fa-id-card-o", "/mes-app/job-card"),
     "page5": ("Data View", "fa-table", "/mes-app/data-view"),
     "page1": ("PPC", "fa-clipboard", "/mes-app/ppc"),
     "page2": ("Process Master", "fa-sitemap", "/mes-app/process-master"),
 }
 
 GROUPS = [
+    ("Job Cards", "fa-id-card-o", ["wo_view"]),
     ("Reports", "fa-bar-chart", ["page5", "page4"]),
     ("Production Planning", "fa-cogs",
      ["page1", "page2", "cnc_intake", "cutting_plan"]),
