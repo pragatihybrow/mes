@@ -101,6 +101,7 @@ after_install = [
     "mes.shop_masters.ensure_custom_fields",
     "mes.bom_master.ensure_schema",
     "mes.work_order.ensure_custom_fields",
+    "mes.job_card_fields.ensure_custom_fields",
 ]
 after_migrate = after_install
 
