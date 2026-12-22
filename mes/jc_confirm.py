@@ -39,6 +39,8 @@ from mes.bom_master import ROUTE_STEPS
 
 from mes.shop_masters import OPERATIONS
 
+from mes.work_order import create_work_order
+
 from mes.job_card_rules import normalize_text, sequence_process_key
 from mes.route_rules import (
     RouteError,
@@ -396,6 +398,7 @@ def upload_confirm(**kwargs):
     # ---- import ---------------------------------------------------------
     inserted = updated = errors = skipped = 0
     imported_keys = []
+    work_order_errors = []
 
     try:
         for r in rows:
@@ -475,6 +478,15 @@ def upload_confirm(**kwargs):
                 insert_master_timeline(doc, r.get("item_name"), route)
                 imported_keys.append((jc_no, child_code))
 
+                # A missing BOM or warehouse must not block the job card import.
+                frappe.db.savepoint("mes_wo")
+                try:
+                    create_work_order(doc)
+                except Exception as exc:
+                    frappe.db.rollback(save_point="mes_wo")
+                    frappe.clear_messages()
+                    work_order_errors.append({"job_card_no": jc_no, "error": str(exc)})
+
                 # PORT: Flask prepares a draft Cutting Plan here when the
                 # route contains Cutting. See the module header.
 
@@ -502,7 +514,11 @@ def upload_confirm(**kwargs):
     return {
         "success": True,
         "message": "%d new job cards added, %d existing job cards skipped."
-                   % (inserted, skipped),
+                   % (inserted, skipped)
+                   + (" No Work Order for: " + "; ".join(
+                       e["job_card_no"] + " (" + e["error"] + ")" for e in work_order_errors)
+                      if work_order_errors else ""),
+        "work_order_errors": work_order_errors,
         "inserted": inserted, "updated": updated,
         "errors": errors, "skipped": skipped,
     }

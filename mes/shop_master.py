@@ -245,9 +245,11 @@ def save_step_times(item_code, **kwargs):
     for name, _step_no, cycle, load, extra in updates:
         payload = {"cycle_seconds": cycle, "load_unload_seconds": load}
         payload.update(extra)
-        frappe.db.set_value("BOM Operation", name,
-                            {"custom_" + k: v for k, v in payload.items()},
-                            update_modified=False)
+        values = {"custom_" + k: v for k, v in payload.items()}
+        if cycle or load:
+            # ERPNext schedules and costs from time_in_mins.
+            values["time_in_mins"] = (cycle + load) / 60.0
+        frappe.db.set_value("BOM Operation", name, values, update_modified=False)
 
     frappe.db.commit()
 

@@ -100,8 +100,14 @@ after_install = [
     "mes.item_master.ensure_custom_fields",
     "mes.shop_masters.ensure_custom_fields",
     "mes.bom_master.ensure_schema",
+    "mes.work_order.ensure_custom_fields",
 ]
 after_migrate = after_install
+
+doc_events = {
+    "Job Card": {"on_submit": "mes.work_order.on_job_card_submit"},
+    "Stock Entry": {"on_submit": "mes.work_order.on_stock_entry_submit"},
+}
 
 # Uninstallation
 # ------------

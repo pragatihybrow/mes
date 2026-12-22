@@ -60,7 +60,7 @@ def create_views():
 
     frappe.db.sql_ddl(
         "create or replace view " + BOM_LINKS + " as"
-        " select i.name, coalesce(nullif(i.custom_mes_link_id, 0), crc32(i.name)) as legacy_id,"
+        " select i.name, coalesce(nullif(i.custom_mes_link_id, 0), mod(crc32(i.name), 2000000000)) as legacy_id,"
         " b.item as parent_code, i.item_code as child_code,"
         " coalesce(nullif(b.custom_mes_bom_no, ''), b.name) as bom_no, i.idx as sr_no,"
         " coalesce(nullif(i.custom_make_buy, ''),"
@@ -84,6 +84,25 @@ def has_route(item_code):
 
 
 # ---------------------------------------------------------------- writes
+
+# ERPNext needs a workstation on every operation; used when MES knows none.
+UNASSIGNED = "MES Unassigned"
+
+
+def default_workstation(operation):
+    name = frappe.db.get_value("Operation", operation, "workstation")
+    if name:
+        return name
+    if not frappe.db.exists("Workstation", UNASSIGNED):
+        frappe.get_doc({"doctype": "Workstation", "workstation_name": UNASSIGNED,
+                        "production_capacity": 1}).insert(ignore_permissions=True)
+    return UNASSIGNED
+
+
+def next_link_id():
+    used = frappe.db.sql("select max(custom_mes_link_id) from `tabBOM Item`")[0][0] or 0
+    legacy = frappe.db.sql("select max(legacy_id) from `tabMES BOM Link`")[0][0] or 0
+    return int(max(used, legacy)) + 1
 
 def _new_version(item_code):
     name = current_bom(item_code)
@@ -114,14 +133,16 @@ def set_operations(item_code, operations):
     doc.with_operations = 1
     for operation in operations:
         if old.get(operation):
-            row = old[operation].pop(0)
-            row.sequence_id = None
-            doc.append("operations", row)
+            doc.append("operations", old[operation].pop(0))
         else:
-            doc.append("operations", {"operation": operation, "time_in_mins": 1})
+            doc.append("operations", {"operation": operation, "time_in_mins": 1,
+                                      "workstation": default_workstation(operation)})
 
     for index, row in enumerate(doc.operations, 1):
         row.idx = index
+        row.sequence_id = index
+        if not row.workstation and not row.workstation_type:
+            row.workstation = default_workstation(row.operation)
     return _save(doc)
 
 
@@ -213,17 +234,19 @@ def _draft_bom(item_code, company):
             "custom_make_buy": link.make_buy if link.make_buy in ("A", "I") else None,
             "custom_cutting_size": link.cutting_size,
             "custom_mes_link_id": link.legacy_id,
+            "bom_no": current_bom(link.child_code),
         })
 
-    for step in steps:
+    for index, step in enumerate(steps, 1):
         seconds = (step.cycle_seconds or 0) + (step.load_unload_seconds or 0)
         row = {
             "operation": step.mes_process,
             "time_in_mins": seconds / 60 if seconds else 1,
+            "sequence_id": index,
             "workstation": frappe.db.get_value(
                 "MES Item Process Machine",
                 {"item_code": item_code, "step_no": step.step_no, "is_main": 1},
-                "machine"),
+                "machine") or default_workstation(step.mes_process),
         }
         for source, (column, _type, _label) in SHOP_FIELDS.items():
             row[column] = step.get(source)
@@ -231,16 +254,38 @@ def _draft_bom(item_code, company):
     return doc
 
 
+def _bottom_up(codes, children):
+    """Sub-assemblies before their parents."""
+    ordered, seen = [], set()
+    for start in sorted(codes):
+        stack = [(start, False)]
+        while stack:
+            code, children_done = stack.pop()
+            if children_done:
+                if code in codes:
+                    ordered.append(code)
+            elif code not in seen:
+                seen.add(code)
+                stack.append((code, True))
+                stack.extend((child, False) for child in children.get(code, []))
+    return ordered
+
+
 def build_boms(dry_run=1, limit=None):
-    """BOMs for routed items that have none. Items without children are skipped."""
+    """BOMs for items that have none, built from the bottom up."""
     dry_run = int(dry_run)
     if not dry_run:
         ensure_schema()
     company = frappe.db.get_single_value("Global Defaults", "default_company")
-    codes = [r[0] for r in frappe.db.sql(
-        "select name from `tabMES Item Process Route` order by name")]
+    children = {}
+    for parent, child in frappe.db.sql(
+            "select parent_code, child_code from `tabMES BOM Link`"
+            " where coalesce(is_alternate, 0) = 0"):
+        children.setdefault(parent, []).append(child)
+    routed = {r[0] for r in frappe.db.sql("select name from `tabMES Item Process Route`")}
+    codes = _bottom_up(routed | set(children), children)
 
-    report = {"routes": len(codes), "has_bom": 0, "no_materials": 0,
+    report = {"items": len(codes), "has_bom": 0, "no_materials": 0,
               "to_create": 0, "created": 0, "failed": []}
 
     for code in codes:

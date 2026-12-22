@@ -49,6 +49,15 @@ DOCTYPES = [
 # bridge
 # --------------------------------------------------------------------------
 
+def _check_access(method):
+    """Handlers save with ignore_permissions, so roles are checked here."""
+    allowed = {"System Manager", "Manufacturing Manager", "Plant Head"}
+    if method == "GET":
+        allowed.add("Manufacturing User")
+    if not allowed.intersection(frappe.get_roles()):
+        frappe.throw("You do not have permission for this action.", frappe.PermissionError)
+
+
 @frappe.whitelist(methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
 def jms(__path=None, **kwargs):
     """Dispatch a legacy JMS path and HTTP method to its ported handler."""
@@ -63,6 +72,7 @@ def jms(__path=None, **kwargs):
         frappe.throw("__path is required")
 
     method = (frappe.request.method if frappe.request else "GET").upper()
+    _check_access(method)
     handler, params = _resolve(path, method)
     if handler is None:
         frappe.local.response["http_status_code"] = 404
@@ -750,14 +760,8 @@ def bom_item_changes(item_code, **kwargs):
 # --------------------------------------------------------------------------
 
 def _next_link_id():
-    """New links get a legacy_id above every imported one.
-
-    The frontend identifies a link by the integer `link_id` the read endpoints
-    return, which is `legacy_id`. Keeping that contract means allocating one
-    here rather than exposing Frappe's hash name.
-    """
-    row = frappe.db.sql("select coalesce(max(legacy_id), 0) + 1 from " + BL)
-    return int(row[0][0] or 1)
+    """The frontend identifies a link by this integer, returned as `link_id`."""
+    return bom_master.next_link_id()
 
 
 def bom_link_create(**kwargs):
