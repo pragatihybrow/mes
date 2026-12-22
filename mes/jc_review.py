@@ -22,6 +22,10 @@ import json
 
 import frappe
 
+from mes import bom_master
+
+from mes.bom_master import BOM_LINKS, ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS
 
 from mes.item_master import ITEMS, create_item, get_item
@@ -29,10 +33,10 @@ from mes.item_master import ITEMS, create_item, get_item
 from mes.job_card_rules import normalize_text
 from mes.jc_upload import review_parent_links_detailed
 
-BL = "`tabMES BOM Link`"
+BL = BOM_LINKS
 IT = ITEMS
 PR = OPERATIONS
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 RV = "`tabMES Job Card Upload Review`"
 
 BATCH_FIELDS = (
@@ -364,7 +368,7 @@ def review_create_process_master(review_id, **kwargs):
             return {"success": False, "status": "PROCESS_ROUTE_REQUIRED",
                     "error": "At least one reviewed process is required."}
 
-        if frappe.db.exists("MES Item Process Route", item_code):
+        if bom_master.has_route(item_code):
             frappe.local.response["http_status_code"] = 409
             return {"success": False, "status": "ITEM_ALREADY_EXISTS",
                     "error": "This item already exists in Process Master. "

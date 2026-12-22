@@ -38,6 +38,10 @@ import re
 
 import frappe
 
+from mes import bom_master
+
+from mes.bom_master import ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS, create_operation
 
 from mes.item_master import get_item
@@ -53,7 +57,7 @@ from mes.route_rules import (
 
 PR = OPERATIONS
 RT = "`tabMES Item Process Route`"
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 JC = "`tabMES Job Card`"
 JI = "`tabMES Job Card Item`"
 PD = "`tabMES Job Card Process Day`"
@@ -410,20 +414,8 @@ def update_master_route(item_code, names, *, actor, remark, origin, oee_context=
             doc = create_operation(n)
             resolved.append(doc.name)
 
-    # Replace the master route steps.
-    if frappe.db.exists("MES Item Process Route", item_code):
-        route = frappe.get_doc("MES Item Process Route", item_code)
-    else:
-        route = frappe.get_doc({
-            "doctype": "MES Item Process Route",
-            "item": item_code,
-            "item_description": frappe.db.get_value("Item", item_code, "item_name"),
-        })
-    route.steps = []
-    for i, pname in enumerate(resolved, 1):
-        route.append("steps", {"step_no": i, "mes_process": pname})
-    route.num_steps = len(resolved)
-    route.save(ignore_permissions=True)
+    # The route is the BOM's operations: submit a new BOM version.
+    bom_master.set_operations(item_code, resolved)
 
     if keys(load_master_route_names(item_code)) != keys(names):
         raise RouteError("Master route readback failed.")

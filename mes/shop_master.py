@@ -17,11 +17,13 @@ stays owned by the guarded writer in route_sync.py.
 
 import frappe
 
+from mes.bom_master import ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS, WORKSTATIONS
 
 PR = OPERATIONS
 RT = "`tabMES Item Process Route`"
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 MC = WORKSTATIONS
 IPM = "`tabMES Item Process Machine`"
 
@@ -243,7 +245,8 @@ def save_step_times(item_code, **kwargs):
     for name, _step_no, cycle, load, extra in updates:
         payload = {"cycle_seconds": cycle, "load_unload_seconds": load}
         payload.update(extra)
-        frappe.db.set_value("MES Item Process Route Step", name, payload,
+        frappe.db.set_value("BOM Operation", name,
+                            {"custom_" + k: v for k, v in payload.items()},
                             update_modified=False)
 
     frappe.db.commit()

@@ -99,6 +99,7 @@ required_apps = ["erpnext"]
 after_install = [
     "mes.item_master.ensure_custom_fields",
     "mes.shop_masters.ensure_custom_fields",
+    "mes.bom_master.ensure_schema",
 ]
 after_migrate = after_install
 

@@ -35,6 +35,8 @@ from datetime import date, datetime, timedelta
 
 import frappe
 
+from mes.bom_master import ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS
 
 from mes.job_card_rules import normalize_text, sequence_process_key
@@ -51,7 +53,7 @@ JC = "`tabMES Job Card`"
 PD = "`tabMES Job Card Process Day`"
 PR = OPERATIONS
 RV = "`tabMES Job Card Upload Review`"
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 
 IMPORTABLE = ("MATCH", "REUSED_APPROVAL")
 

@@ -12,6 +12,8 @@ is a reason the upload needs review.
 
 import frappe
 
+from mes.bom_master import ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS
 
 from mes.item_master import get_item
@@ -27,7 +29,7 @@ from mes.pdf_parser import parse_pdf_job_card_format
 from mes.route_rules import incoming_process_name
 
 PR = OPERATIONS
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 
 
 # --------------------------------------------------------------------------

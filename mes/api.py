@@ -17,16 +17,20 @@ import re
 
 import frappe
 
+from mes import bom_master
+
+from mes.bom_master import BOM_LINKS, ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS
 
 from mes.item_master import ITEMS, create_item, get_item, update_item
 
-BL = "`tabMES BOM Link`"
+BL = BOM_LINKS
 IT = ITEMS
 PR = OPERATIONS
-IP = "`tabMES Item Process Route Step`"
+IP = ROUTE_STEPS
 RT = "`tabMES Item Process Route`"
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 CL = "`tabMES Process Master Change Log`"
 
 DOCTYPES = [
@@ -107,7 +111,7 @@ def counts():
 # --------------------------------------------------------------------------
 
 def bom_stats(**kwargs):
-    total_items = frappe.db.sql("select count(*) from " + IT)[0][0]
+    total_items = frappe.db.sql("select count(*) from " + IT + " as all_items")[0][0]
     total_assemblies = frappe.db.sql(
         "select count(distinct parent_code) from " + BL + " where parent_code not in "
         "(select distinct child_code from " + BL + ")"
@@ -718,21 +722,9 @@ def bom_item_update(item_code, **kwargs):
 
 
 def bom_item_delete(item_code, **kwargs):
-    """DELETE /api/bom/item/<item_code>.
-
-    Removes the item from Process Master (route and BOM links). The ERPNext
-    Item is shared with stock, buying and selling, so it is never deleted here.
-    """
-    if not frappe.db.exists("Item", item_code):
-        return _fail("Item not found", 404)
-
-    frappe.db.sql("delete from " + ST + " where parent = %s", (item_code,))
-    frappe.db.sql("delete from " + RT + " where name = %s", (item_code,))
-    frappe.db.sql("delete from " + BL + " where parent_code = %s or child_code = %s",
-                  (item_code, item_code))
-
-    return {"success": True,
-            "message": "Route and BOM links removed for '" + item_code + "'. The Item was kept."}
+    """DELETE /api/bom/item/<item_code>. BOMs are submitted records, so MES
+    does not delete them."""
+    return _fail("Cancel the BOM of '" + item_code + "' in ERPNext to remove its route.")
 
 
 def bom_item_changes(item_code, **kwargs):
@@ -801,54 +793,26 @@ def bom_link_create(**kwargs):
     ):
         return _fail("This link already exists")
 
-    next_sr = frappe.db.sql(
-        "select coalesce(max(sr_no), 0) + 1 from " + BL + " where parent_code = %s",
-        (parent,),
-    )[0][0]
-
     link_id = _next_link_id()
-    frappe.get_doc({
-        "doctype": "MES BOM Link",
-        "parent_code": parent,
-        "child_code": child,
-        "sr_no": next_sr,
-        "make_buy": kwargs.get("make_buy") or None,
-        "quantity": kwargs.get("quantity") or 1,
-        "uom": kwargs.get("uom") or "NOS",
-        "legacy_id": link_id,
-    }).insert(ignore_permissions=True)
+    bom_master.add_item(parent, child, qty=kwargs.get("quantity"), uom=kwargs.get("uom"),
+                        make_buy=kwargs.get("make_buy"), link_id=link_id)
 
     return {"success": True, "message": "BOM link added!", "link_id": link_id}
 
 
 def bom_link_update(link_id, **kwargs):
     """PUT /api/bom/link/<link_id>"""
-    name = frappe.db.get_value("MES BOM Link", {"legacy_id": int(link_id)}, "name")
-    if not name:
+    if not bom_master.update_link(
+            link_id, kwargs.get("quantity"), uom=kwargs.get("uom"),
+            make_buy=kwargs.get("make_buy"), sr_no=kwargs.get("sr_no")):
         return _fail("Link not found", 404)
-
-    frappe.db.sql(
-        "update " + BL + " set sr_no = %s, make_buy = %s, quantity = %s, uom = %s, "
-        "modified = %s, modified_by = %s where name = %s",
-        (
-            kwargs.get("sr_no"),
-            kwargs.get("make_buy") or None,
-            kwargs.get("quantity") or 1,
-            kwargs.get("uom") or "NOS",
-            frappe.utils.now(),
-            frappe.session.user,
-            name,
-        ),
-    )
     return {"success": True, "message": "BOM link updated!"}
 
 
 def bom_link_delete(link_id, **kwargs):
     """DELETE /api/bom/link/<link_id>"""
-    name = frappe.db.get_value("MES BOM Link", {"legacy_id": int(link_id)}, "name")
-    if not name:
+    if not bom_master.remove_link(link_id):
         return _fail("Link not found", 404)
-    frappe.db.sql("delete from " + BL + " where name = %s", (name,))
     return {"success": True, "message": "BOM link removed!"}
 
 

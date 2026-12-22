@@ -34,12 +34,14 @@ Deliberate deviations, each a decision rather than an oversight:
 
 import frappe
 
+from mes.bom_master import BOM_LINKS
+
 from mes.item_master import ITEMS
 
 JC = "`tabMES Job Card`"
 JI = "`tabMES Job Card Item`"
 PD = "`tabMES Job Card Process Day`"
-BL = "`tabMES BOM Link`"
+BL = BOM_LINKS
 IT = ITEMS
 
 FROM_SQL = (
