@@ -101,7 +101,9 @@ def default_workstation(operation):
 
 def next_link_id():
     used = frappe.db.sql("select max(custom_mes_link_id) from `tabBOM Item`")[0][0] or 0
-    legacy = frappe.db.sql("select max(legacy_id) from `tabMES BOM Link`")[0][0] or 0
+    legacy = 0
+    if frappe.db.table_exists("MES BOM Link"):
+        legacy = frappe.db.sql("select max(legacy_id) from `tabMES BOM Link`")[0][0] or 0
     return int(max(used, legacy)) + 1
 
 def _new_version(item_code):

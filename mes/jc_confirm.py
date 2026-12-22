@@ -39,7 +39,7 @@ from mes.bom_master import ROUTE_STEPS
 
 from mes.shop_masters import OPERATIONS
 
-from mes.work_order import create_work_order
+from mes.work_order import create_work_order, work_order_for
 
 from mes.job_card_rules import normalize_text, sequence_process_key
 from mes.route_rules import (
@@ -51,8 +51,6 @@ from mes.route_rules import (
     process_key,
 )
 
-JC = "`tabMES Job Card`"
-PD = "`tabMES Job Card Process Day`"
 PR = OPERATIONS
 RV = "`tabMES Job Card Upload Review`"
 ST = ROUTE_STEPS
@@ -163,14 +161,8 @@ def fresh_execution_route(child_code, item_name, uploaded_processes=None):
     return route
 
 
-def insert_master_timeline(job_card_doc, item_name, route):
-    """Insert the process day rows for a newly created JC. Returns total days."""
-    jc_no = job_card_doc.job_card_no
-
-    if frappe.db.sql("select name from " + PD + " where job_card = %s limit 1",
-                     (job_card_doc.name,)):
-        raise RouteError("EXISTING_EXECUTION_ROUTE_PROTECTED: " + jc_no)
-
+def route_days(route):
+    """Planned days for each process of the route, from Operation."""
     defaults = {sequence_process_key(r["process_name"]): int(r["default_days"] or 0)
                 for r in frappe.db.sql(
                     "select process_name, default_days from " + PR, as_dict=True)}
@@ -182,26 +174,7 @@ def insert_master_timeline(job_card_doc, item_name, route):
         if old_key in defaults:
             defaults.setdefault(new_key, defaults[old_key])
 
-    # PORT: the Child-C quality gate is not migrated; see the module header.
-    start = True
-
-    total = 0
-    for idx, name in enumerate(route):
-        days = defaults.get(sequence_process_key(name), 0)
-        total += days
-        frappe.get_doc({
-            "doctype": "MES Job Card Process Day",
-            "job_card": job_card_doc.name,
-            "process_name": name,
-            "days": days,
-            "is_completed": 0,
-            "in_time": frappe.utils.now() if (idx == 0 and start) else None,
-        }).insert(ignore_permissions=True)
-
-    if job_card_doc.items:
-        frappe.db.set_value("MES Job Card Item", job_card_doc.items[0].name,
-                            "total_days", total, update_modified=False)
-    return total
+    return [defaults.get(sequence_process_key(name), 0) for name in route]
 
 
 def import_snapshot(approval, jc_no, child_code):
@@ -327,7 +300,7 @@ def upload_confirm(**kwargs):
         uploaded = [normalize_text(p) for p in (row.get("uploaded_processes") or [])
                     if normalize_text(p)]
 
-        if frappe.db.exists("MES Job Card", {"job_card_no": jc_no}):
+        if work_order_for(jc_no):
             continue  # already imported, no production writes
 
         if not item_code:
@@ -398,7 +371,6 @@ def upload_confirm(**kwargs):
     # ---- import ---------------------------------------------------------
     inserted = updated = errors = skipped = 0
     imported_keys = []
-    work_order_errors = []
 
     try:
         for r in rows:
@@ -411,7 +383,7 @@ def upload_confirm(**kwargs):
             try:
                 # Within one transaction this also catches a job card that
                 # appears twice in the same batch.
-                if frappe.db.exists("MES Job Card", {"job_card_no": jc_no}):
+                if work_order_for(jc_no):
                     skipped += 1
                     continue
 
@@ -436,56 +408,22 @@ def upload_confirm(**kwargs):
                 route = fresh_execution_route(child_code, r.get("item_name"),
                                               submitted)
 
-                # The Data View grid requires a positive integer item id,
-                # so each item row carries one in legacy_id.
-                next_item_id = (frappe.db.sql(
-                    "select coalesce(max(legacy_id), 0) from "
-                    "`tabMES Job Card Item`")[0][0] or 0) + 1
-
-                doc = frappe.get_doc({
-                    "doctype": "MES Job Card",
+                # A missing BOM or warehouse rolls back the whole batch.
+                data = dict(r)
+                data.update({
                     "job_card_no": jc_no,
-                    "so_no": r.get("so_no"),
+                    "child_code": child_code,
                     "customer_name": r.get("customer_name") or "",
-                    "work_order_no": r.get("work_order_no") or "",
-                    "parent_code": r.get("parent_code") or "",
                     "so_date": r.get("so_date") or None,
                     "job_card_date": r.get("job_card_date") or None,
-                    "child_code": child_code,
-                    "assembly_name": r.get("assembly_name"),
-                    "final_status": "Pending",
-                    "items": [{
-                        "legacy_id": next_item_id,
-                        "item_name": r.get("item_name"),
-                        "material": r.get("material"),
-                        "so_qty": safe_int(r.get("so_qty")),
-                        "job_card_qty": safe_int(r.get("plan_qty"), default=None),
-                        "advance_stock": r.get("advance_stock") or None,
-                        "wip_status": "Drawing",
-                        "total_days": safe_int(r.get("total_days")),
-                        "remaining_days": remaining_days_from_delivery(delivery_date),
-                        "delivery_date": delivery_date,
-                        "size": r.get("size") or "",
-                        "part": r.get("part") or "",
-                        "dia": r.get("dia") or "",
-                        "length": r.get("length") or "",
-                        "cutting_size": normalize_cutting_size(r.get("cutting_size")),
-                    }],
+                    "so_qty": safe_int(r.get("so_qty")),
+                    "qty": safe_int(r.get("plan_qty"), default=None),
+                    "delivery_date": delivery_date,
+                    "cutting_size": normalize_cutting_size(r.get("cutting_size")),
                 })
-                doc.insert(ignore_permissions=True)
+                create_work_order(data, route, route_days(route))
                 inserted += 1
-
-                insert_master_timeline(doc, r.get("item_name"), route)
                 imported_keys.append((jc_no, child_code))
-
-                # A missing BOM or warehouse must not block the job card import.
-                frappe.db.savepoint("mes_wo")
-                try:
-                    create_work_order(doc)
-                except Exception as exc:
-                    frappe.db.rollback(save_point="mes_wo")
-                    frappe.clear_messages()
-                    work_order_errors.append({"job_card_no": jc_no, "error": str(exc)})
 
                 # PORT: Flask prepares a draft Cutting Plan here when the
                 # route contains Cutting. See the module header.
@@ -514,11 +452,8 @@ def upload_confirm(**kwargs):
     return {
         "success": True,
         "message": "%d new job cards added, %d existing job cards skipped."
-                   % (inserted, skipped)
-                   + (" No Work Order for: " + "; ".join(
-                       e["job_card_no"] + " (" + e["error"] + ")" for e in work_order_errors)
-                      if work_order_errors else ""),
-        "work_order_errors": work_order_errors,
+                   % (inserted, skipped),
+        "work_order_errors": [],
         "inserted": inserted, "updated": updated,
         "errors": errors, "skipped": skipped,
     }

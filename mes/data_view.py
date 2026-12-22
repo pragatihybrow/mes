@@ -25,7 +25,7 @@ Deliberate deviations, each a decision rather than an oversight:
      subcontractor_master is not migrated. Flask reads the master list, so
      a vendor configured but never used will not appear.
 
-  4. item_id is MES Job Card Item.legacy_id, because the grid requires a
+  4. item_id is Work Order.custom_mes_item_id, because the grid requires a
      positive integer id. Rows created before that field was populated
      report 0 and cannot be acted on until backfilled.
 
@@ -37,10 +37,11 @@ import frappe
 from mes.bom_master import BOM_LINKS
 
 from mes.item_master import ITEMS
+from mes.job_card_store import ITEMS as JOB_CARD_ITEMS, JOB_CARDS, PROCESS_DAYS
 
-JC = "`tabMES Job Card`"
-JI = "`tabMES Job Card Item`"
-PD = "`tabMES Job Card Process Day`"
+JC = JOB_CARDS
+JI = JOB_CARD_ITEMS
+PD = PROCESS_DAYS
 BL = BOM_LINKS
 IT = ITEMS
 

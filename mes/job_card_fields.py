@@ -1,10 +1,28 @@
+"""Custom fields that hold MES job card data, and the one time data migration.
+
+Run the migration after `bench migrate`:
+    bench --site <site> execute mes.job_card_fields.migrate
+    bench --site <site> execute mes.job_card_fields.migrate --kwargs "{'dry_run': 0}"
+"""
 
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 from frappe.utils import cint
 
-# (MES field, fieldtype, label). Custom fieldname is "custom_mes_" + MES field.
+from mes.job_card_store import OPERATION_KEYS, STAGE_KEYS, STAGES, create_views
+from mes.work_order import HEADER_KEYS, create_work_order, work_order_for
+
+# (key, fieldtype, label). Custom fieldname is "custom_mes_" + key.
 WORK_ORDER_FIELDS = (
+    ("item_id", "Int", "MES Row ID"),
+    ("item_name", "Small Text", "MES Item Name"),
+    ("assembly_name", "Small Text", "Assembly Name"),
+    ("work_order_no", "Data", "MES Work Order No"),
+    ("so_date", "Date", "SO Date"),
+    ("final_status", "Data", "MES Status"),
+    ("erp_status", "Data", "ERP Status"),
+    ("material", "Data", "Material"),
+    ("size", "Data", "Size"),
     ("so_qty", "Int", "SO Qty"),
     ("part", "Data", "Part"),
     ("dia", "Data", "Dia"),
@@ -16,32 +34,36 @@ WORK_ORDER_FIELDS = (
     ("rework_qty", "Int", "Rework Qty"),
     ("advance_stock", "Data", "Advance Stock"),
     ("wip_status", "Data", "WIP Stage"),
+    ("wip_stage_days", "Int", "WIP Stage Days"),
+    ("total_days", "Int", "Total Days"),
     ("is_priority", "Check", "Priority"),
+    ("is_auto_oee", "Check", "Auto OEE"),
     ("rejection_reason", "Data", "Rejection Reason"),
     ("rm_hold_reason", "Data", "RM Hold Reason"),
     ("hold_reason", "Data", "Hold Reason"),
     ("remarks", "Small Text", "MES Remarks"),
 )
 
-JOB_CARD_FIELDS = (
-    ("days", "Int", "Planned Days"),
-    ("lead_date", "Date", "Lead Date"),
-    ("end_date", "Date", "End Date"),
-    ("in_time", "Datetime", "In Time"),
-    ("out_time", "Datetime", "Out Time"),
-    ("actual_days", "Int", "Actual Days"),
-    ("is_subcontract", "Check", "Subcontracted"),
-    ("vendor_name", "Data", "Vendor"),
-    ("subcontract_lead_days", "Int", "Subcontract Lead Days"),
-    ("subcontract_start_date", "Date", "Subcontract Start"),
-    ("subcontract_expected_date", "Date", "Subcontract Expected"),
-)
+# key -> (fieldtype, label), for operations and stages
+PROCESS_FIELDS = {
+    "days": ("Int", "Planned Days"),
+    "is_completed": ("Check", "Completed"),
+    "lead_date": ("Date", "Lead Date"),
+    "end_date": ("Date", "End Date"),
+    "in_time": ("Datetime", "In Time"),
+    "out_time": ("Datetime", "Out Time"),
+    "actual_days": ("Int", "Actual Days"),
+    "is_subcontract": ("Check", "Subcontracted"),
+    "vendor_name": ("Data", "Vendor"),
+    "subcontract_lead_days": ("Int", "Subcontract Lead Days"),
+    "subcontract_start_date": ("Date", "Subcontract Start"),
+    "subcontract_expected_date": ("Date", "Subcontract Expected"),
+}
 
 
-def _definitions(fields, after):
+def _chain(definitions, after):
     result = []
-    for source, fieldtype, label in fields:
-        fieldname = "custom_mes_" + source
+    for fieldname, fieldtype, label in definitions:
         result.append({"fieldname": fieldname, "fieldtype": fieldtype, "label": label,
                        "insert_after": after, "allow_on_submit": 1, "no_copy": 1})
         after = fieldname
@@ -49,77 +71,102 @@ def _definitions(fields, after):
 
 
 def ensure_custom_fields():
+    work_order = [("custom_mes_" + k, t, l) for k, t, l in WORK_ORDER_FIELDS]
+    for stage, process_name, _position in STAGES:
+        work_order.append(("custom_mes_{0}_required".format(stage), "Check",
+                           process_name + " Required"))
+        for key in STAGE_KEYS:
+            fieldtype, label = PROCESS_FIELDS[key]
+            work_order.append(("custom_mes_{0}_{1}".format(stage, key), fieldtype,
+                               process_name + " " + label))
+    operation = [("custom_mes_" + k,) + PROCESS_FIELDS[k] for k in OPERATION_KEYS]
     create_custom_fields({
-        "Work Order": _definitions(WORK_ORDER_FIELDS, "custom_mes_cutting_size"),
-        "Job Card": _definitions(JOB_CARD_FIELDS, "operation"),
+        "Work Order": _chain(work_order, "custom_mes_cutting_size"),
+        "Work Order Operation": _chain(operation, "operation"),
     }, update=True)
-
-
-def _values(row, fields):
-    return {"custom_mes_" + f[0]: row.get(f[0]) for f in fields
-            if row.get(f[0]) is not None}
+    create_views()
 
 
 def _key(name):
     return " ".join((name or "").split()).lower()
 
 
-def copy_data(dry_run=1):
-    dry_run = cint(dry_run)
-    if not dry_run:
-        ensure_custom_fields()
+def _migrate_row(card, item, days):
+    """Create or update the Work Order for one old job card row."""
+    from mes.work_order import process_rows, set_row
 
-    report = {"work_orders": 0, "job_cards": 0, "no_work_order": [],
-              "multiple_items": [], "unmatched_stages": []}
+    name = work_order_for(card.job_card_no, item.legacy_id)
+    if not name:
+        # Work Orders made by the earlier code have no row id yet.
+        name = frappe.db.get_value("Work Order", {
+            "custom_mes_job_card_no": card.job_card_no, "docstatus": ("<", 2),
+            "custom_mes_item_id": ("in", (0, None))})
+    if not name:
+        data = dict(card)
+        data.update({k: item.get(k) for k in HEADER_KEYS if item.get(k) is not None})
+        data.update({"qty": item.job_card_qty, "delivery_date": item.delivery_date})
+        name = create_work_order(
+            data, [d.process_name for d in days], [d.days for d in days],
+            item_id=item.legacy_id).name
 
-    for card in frappe.get_all("MES Job Card", fields=["name", "job_card_no"]):
-        work_order = frappe.db.get_value("Work Order", {
-            "custom_mes_job_card_no": card.job_card_no, "docstatus": ("<", 2)})
-        if not work_order:
-            report["no_work_order"].append(card.job_card_no)
+    values = {"custom_mes_" + k: card.get(k) for k in HEADER_KEYS
+              if card.get(k) is not None}
+    for key, _type, _label in WORK_ORDER_FIELDS:
+        source = card if key in ("assembly_name", "work_order_no", "so_date",
+                                 "final_status", "erp_status") else item
+        if source.get(key) is not None:
+            values["custom_mes_" + key] = source.get(key)
+    values["custom_mes_item_id"] = item.legacy_id
+    wanted = {_key(d.process_name) for d in days}
+    for stage, process_name, _position in STAGES:
+        values["custom_mes_{0}_required".format(stage)] = int(_key(process_name) in wanted)
+    frappe.db.set_value("Work Order", name, values, update_modified=False)
+
+    targets = {}
+    for row in process_rows(name):
+        targets.setdefault(_key(row.process_name), []).append(row)
+    unmatched = []
+    for day in days:
+        rows = targets.get(_key(day.process_name))
+        if not rows:
+            unmatched.append((card.job_card_no, day.process_name))
             continue
+        row = rows.pop(0)
+        keys = STAGE_KEYS if "::" in row.name else OPERATION_KEYS
+        set_row(name, row, {k: day.get(k) for k in keys if day.get(k) is not None})
+    return unmatched
 
+
+def migrate(dry_run=1):
+    """Copy the old MES Job Card tables onto Work Orders. Safe to repeat."""
+    dry_run = cint(dry_run)
+    ensure_custom_fields()
+    report = {"rows": 0, "failed": [], "unmatched_stages": []}
+
+    for card in frappe.get_all("MES Job Card", fields=["*"]):
         items = frappe.get_all(
             "MES Job Card Item", filters={"parent": card.name, "is_deleted": 0},
             fields=["*"], order_by="idx")
-        if len(items) > 1:
-            report["multiple_items"].append(card.job_card_no)
-        elif items:
-            report["work_orders"] += 1
-            if not dry_run:
-                frappe.db.set_value("Work Order", work_order,
-                                    _values(items[0], WORK_ORDER_FIELDS),
-                                    update_modified=False)
-
-        # operation name -> list of operations, each with its Job Card(s)
-        operations = {}
-        for jc in frappe.get_all(
-                "Job Card", filters={"work_order": work_order, "docstatus": ("<", 2)},
-                fields=["name", "operation", "operation_id"],
-                order_by="sequence_id, creation"):
-            group = operations.setdefault(_key(jc.operation), {})
-            group.setdefault(jc.operation_id, []).append(jc.name)
-
-        seen = {}
-        for day in frappe.get_all(
-                "MES Job Card Process Day", filters={"job_card": card.name},
-                fields=["*"], order_by="legacy_id, creation, name"):
-            key = _key(day.process_name)
-            position = seen.get(key, 0)
-            seen[key] = position + 1
-            groups = list(operations.get(key, {}).values())
-            if position >= len(groups):
-                report["unmatched_stages"].append((card.job_card_no, day.process_name))
-                continue
-            for name in groups[position]:
-                report["job_cards"] += 1
-                if not dry_run:
-                    frappe.db.set_value("Job Card", name, _values(day, JOB_CARD_FIELDS),
-                                        update_modified=False)
+        days = frappe.get_all(
+            "MES Job Card Process Day", filters={"job_card": card.name},
+            fields=["*"], order_by="legacy_id, creation, name")
+        for item in items:
+            # A dry run does the same work, then rolls it back.
+            frappe.db.savepoint("mes_migrate")
+            try:
+                if not item.legacy_id:
+                    frappe.throw("Row has no legacy_id: " + item.name)
+                report["unmatched_stages"] += _migrate_row(card, item, days)
+                report["rows"] += 1
+                if dry_run:
+                    frappe.db.rollback(save_point="mes_migrate")
+            except Exception as exc:
+                frappe.db.rollback(save_point="mes_migrate")
+                frappe.clear_messages()
+                report["failed"].append((card.job_card_no, str(exc)))
 
     if not dry_run:
         frappe.db.commit()
-
     for key, value in report.items():
         print(key, value if isinstance(value, int) else (len(value), value[:20]))
     return report

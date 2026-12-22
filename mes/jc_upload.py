@@ -32,6 +32,7 @@ import frappe
 from mes.bom_master import BOM_LINKS, ROUTE_STEPS
 
 from mes.item_master import get_item
+from mes.job_card_store import JOB_CARDS
 
 from mes.job_card_rules import (
     dedupe_processes,
@@ -42,7 +43,7 @@ from mes.pdf_parser import parse_pdf_job_card_format
 from mes.route_rules import incoming_process_name
 
 BL = BOM_LINKS
-JC = "`tabMES Job Card`"
+JC = JOB_CARDS
 ST = ROUTE_STEPS
 RV = "`tabMES Job Card Upload Review`"
 
