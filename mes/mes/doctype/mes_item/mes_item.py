@@ -1,4 +1,4 @@
-# Copyright (c) 2026, NMTG Mechtrans Techniques Pvt. Ltd and contributors
+# Copyright (c) 2026, NMTG and contributors
 # For license information, please see license.txt
 
 # import frappe
