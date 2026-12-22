@@ -17,10 +17,12 @@ stays owned by the guarded writer in route_sync.py.
 
 import frappe
 
-PR = "`tabMES Process`"
+from mes.shop_masters import OPERATIONS, WORKSTATIONS
+
+PR = OPERATIONS
 RT = "`tabMES Item Process Route`"
 ST = "`tabMES Item Process Route Step`"
-MC = "`tabMES Machine`"
+MC = WORKSTATIONS
 IPM = "`tabMES Item Process Machine`"
 
 MAX_SECONDS = 24 * 60 * 60   # a per-piece time beyond a day is a typo
@@ -263,7 +265,7 @@ def machine_list(**kwargs):
         "select machine_no, machine_name, machine_category, zone, op_type,"
         " coalesce(controller, '') as controller,"
         " coalesce(rate_per_hour, 0) as rate_per_hour"
-        " from " + MC + " where coalesce(is_active, 1) = 1"
+        " from " + MC + " m where coalesce(is_active, 1) = 1"
         " order by machine_no", as_dict=True)
     return {"success": True, "machines": rows, "count": len(rows)}
 
@@ -328,7 +330,7 @@ def save_step_machines(item_code, **kwargs):
         if name in seen:
             errors.append("%s is listed twice." % name)
             continue
-        if not frappe.db.exists("MES Machine", name):
+        if not frappe.db.exists("Workstation", name):
             errors.append("%s is not in the machine master." % name)
             continue
         try:

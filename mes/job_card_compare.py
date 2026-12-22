@@ -87,7 +87,7 @@ def run(out=None):
 	t = Tally()
 
 	# ---- Frappe inputs ------------------------------------------------------------
-	process_names = frappe.get_all("MES Process", pluck="name")
+	process_names = frappe.get_all("Operation", pluck="name")
 	steps = frappe.db.sql(
 		"SELECT parent, mes_process FROM `tabMES Item Process Route Step` "
 		"WHERE parenttype='MES Item Process Route' ORDER BY parent, step_no, idx", as_dict=True)
@@ -110,7 +110,7 @@ def run(out=None):
 		variants += [n.upper(), n.lower(), "  " + n + "  ", n.replace(" ", " "), n.replace(" ", "-"),
 			n.replace("o", "ø"), n.replace("o", "Ã¸"), n + ":", n + " 2", "Process: " + n]
 	singles = (
-		[("MES Process", v) for v in process_names]
+		[("Operation", v) for v in process_names]
 		+ [("route step", s.mes_process) for s in steps]
 		+ [("job card stage", r.process_name) for r in jc_rows]
 		+ [("variant", v) for v in variants]

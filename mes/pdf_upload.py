@@ -12,6 +12,10 @@ is a reason the upload needs review.
 
 import frappe
 
+from mes.shop_masters import OPERATIONS
+
+from mes.item_master import get_item
+
 from mes.job_card_rules import (
     build_pdf_timeline,
     is_child_c_item,
@@ -22,8 +26,7 @@ from mes.job_card_rules import (
 from mes.pdf_parser import parse_pdf_job_card_format
 from mes.route_rules import incoming_process_name
 
-IT = "`tabMES Item`"
-PR = "`tabMES Process`"
+PR = OPERATIONS
 ST = "`tabMES Item Process Route Step`"
 
 
@@ -32,12 +35,7 @@ ST = "`tabMES Item Process Route Step`"
 # --------------------------------------------------------------------------
 
 def item_exists(item_code):
-    rows = frappe.db.sql(
-        "select item_code, item_description from " + IT + " where item_code = %s limit 1",
-        (item_code,),
-        as_dict=True,
-    )
-    return rows[0] if rows else None
+    return get_item(item_code)
 
 
 def master_steps(item_code):

@@ -8,14 +8,14 @@ Caller owns the transaction. Frappe wraps each request in one and rolls back on
 an unhandled exception, so this module never commits.
 
 Table mapping:
-    items                    -> `tabMES Item`
-    processes                -> `tabMES Process`              (name == process_name)
+    items                    -> `tabItem` (ERPNext)
+    processes                -> `tabOperation` (ERPNext)
     item_processes           -> `tabMES Item Process Route`   (name == item_code)
                               + `tabMES Item Process Route Step`
     job_cards                -> `tabMES Job Card`
     job_card_items           -> `tabMES Job Card Item`        (child of MES Job Card)
     job_card_process_days    -> `tabMES Job Card Process Day` (standalone, job_card Link)
-    process_default_days     -> `tabMES Process`.default_days
+    process_default_days     -> `tabOperation`.custom_default_days
     process_master_change_log-> `tabMES Process Master Change Log`
 
 Two deviations from the Flask original, both deliberate and documented:
@@ -38,6 +38,10 @@ import re
 
 import frappe
 
+from mes.shop_masters import OPERATIONS, create_operation
+
+from mes.item_master import get_item
+
 from mes.route_rules import (
     RouteError,
     build_execution_route,
@@ -47,8 +51,7 @@ from mes.route_rules import (
     strict_key as key,
 )
 
-IT = "`tabMES Item`"
-PR = "`tabMES Process`"
+PR = OPERATIONS
 RT = "`tabMES Item Process Route`"
 ST = "`tabMES Item Process Route Step`"
 JC = "`tabMES Job Card`"
@@ -60,8 +63,8 @@ CL = "`tabMES Process Master Change Log`"
 PD_ORDER = "order by (legacy_id is null), legacy_id, creation, name"
 
 REQUIRED_TABLES = (
-    "tabMES Item",
-    "tabMES Process",
+    "tabItem",
+    "tabOperation",
     "tabMES Item Process Route",
     "tabMES Item Process Route Step",
     "tabMES Job Card",
@@ -308,8 +311,7 @@ def update_master_route(item_code, names, *, actor, remark, origin, oee_context=
     names = validate(tuple(incoming_process_name(n) for n in validate(names)))
     assert_safe_schema()
 
-    if not read("select item_code from " + IT + " where item_code = %s",
-                (item_code,), for_update=True):
+    if not get_item(item_code, for_update=True):
         raise RouteError("Item not found: " + item_code)
 
     read("select name from " + ST + " where parent = %s order by step_no, name",
@@ -396,8 +398,8 @@ def update_master_route(item_code, names, *, actor, remark, origin, oee_context=
     resolved = []
     for n in names:
         rows = read(
-            "select name, process_name from " + PR +
-            " where lower(trim(process_name)) = lower(trim(%s))",
+            "select name, name as process_name from `tabOperation`"
+            " where lower(trim(name)) = lower(trim(%s))",
             (n,), for_update=True,
         )
         if len(rows) > 1 or (rows and process_key(rows[0]["process_name"]) != process_key(n)):
@@ -405,8 +407,7 @@ def update_master_route(item_code, names, *, actor, remark, origin, oee_context=
         if rows:
             resolved.append(rows[0]["name"])
         else:
-            doc = frappe.get_doc({"doctype": "MES Process", "process_name": n})
-            doc.insert(ignore_permissions=True)
+            doc = create_operation(n)
             resolved.append(doc.name)
 
     # Replace the master route steps.
@@ -416,7 +417,7 @@ def update_master_route(item_code, names, *, actor, remark, origin, oee_context=
         route = frappe.get_doc({
             "doctype": "MES Item Process Route",
             "item": item_code,
-            "item_description": frappe.db.get_value("MES Item", item_code, "item_description"),
+            "item_description": frappe.db.get_value("Item", item_code, "item_name"),
         })
     route.steps = []
     for i, pname in enumerate(resolved, 1):

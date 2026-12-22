@@ -5,15 +5,15 @@ JMS_LABEL = "Open JMS UI"
 JMS_URL = "/mes-app/process-master"
 
 TILES = [
-    ("MES Process", "Processes"),
-    ("MES Item", "Items"),
+    ("Operation", "Processes"),
+    ("Item", "Items"),
     ("MES Item Process Route", "Routes"),
     ("MES BOM Link", "BOM Links"),
     ("MES Job Card", "Job Cards"),
 ]
 
 CARDS = [
-    ("Master Data", ["MES Process", "MES Item", "MES Item Process Route", "MES BOM Link"]),
+    ("Master Data", ["Operation", "Item", "MES Item Process Route", "MES BOM Link"]),
     ("Job Cards", ["MES Job Card", "MES Job Card Item", "MES Job Card Process Day"]),
 ]
 

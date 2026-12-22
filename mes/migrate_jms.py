@@ -1,4 +1,8 @@
 import frappe
+
+from mes.shop_masters import create_operation
+
+from mes.item_master import create_item, get_item, update_item
 import pymysql
 
 
@@ -29,29 +33,24 @@ def import_processes():
     for r in rows:
         name = r["process_name"]
         d = days.get(name) or 0
-        if frappe.db.exists("MES Process", name):
-            doc = frappe.get_doc("MES Process", name)
-            if doc.legacy_id != r["id"] or doc.default_days != d:
-                doc.legacy_id = r["id"]
-                doc.default_days = d
+        if frappe.db.exists("Operation", name):
+            doc = frappe.get_doc("Operation", name)
+            if doc.custom_legacy_id != r["id"] or doc.custom_default_days != d:
+                doc.custom_legacy_id = r["id"]
+                doc.custom_default_days = d
                 doc.save()
                 updated += 1
             else:
                 unchanged += 1
         else:
-            frappe.get_doc({
-                "doctype": "MES Process",
-                "process_name": name,
-                "legacy_id": r["id"],
-                "default_days": d,
-            }).insert()
+            create_operation(name, default_days=d, legacy_id=r["id"])
             created += 1
 
     frappe.db.commit()
     unmatched = sorted(set(days) - {r["process_name"] for r in rows})
     print("source processes:", len(rows))
     print("created:", created, "updated:", updated, "unchanged:", unchanged)
-    print("MES Process total:", frappe.db.count("MES Process"))
+    print("Operation total:", frappe.db.count("Operation"))
     print("default_days with no matching process:", unmatched)
 
 
@@ -80,16 +79,15 @@ def import_items(limit=None):
             "size": r["size"],
             "part_name": r["part_name"],
         }
-        if frappe.db.exists("MES Item", code):
-            doc = frappe.get_doc("MES Item", code)
-            if [k for k, v in values.items() if (doc.get(k) or None) != (v or None)]:
-                doc.update(values)
-                doc.save()
+        current = get_item(code)
+        if current:
+            if [k for k, v in values.items() if (current.get(k) or None) != (v or None)]:
+                update_item(code, **values)
                 updated += 1
             else:
                 unchanged += 1
         else:
-            frappe.get_doc(dict(doctype="MES Item", item_code=code, **values)).insert()
+            create_item(code, **values)
             created += 1
         if i % 2000 == 0:
             frappe.db.commit()
@@ -98,7 +96,7 @@ def import_items(limit=None):
     frappe.db.commit()
     print("source items:", len(rows))
     print("created:", created, "updated:", updated, "unchanged:", unchanged)
-    print("MES Item total:", frappe.db.count("MES Item"))
+    print("Item total:", frappe.db.count("Item"))
 
 
 def import_routes(limit=None):
@@ -110,7 +108,7 @@ def import_routes(limit=None):
     finally:
         conn.close()
 
-    proc_by_id = {d.legacy_id: d.name for d in frappe.get_all("MES Process", fields=["name", "legacy_id"])}
+    proc_by_id = {d.legacy_id: d.name for d in frappe.get_all("Operation", fields=["name", "custom_legacy_id as legacy_id"])}
 
     routes = {}
     for r in rows:
@@ -136,7 +134,7 @@ def import_routes(limit=None):
             steps.append({"step_no": r["step_no"], "mes_process": pname, "legacy_id": r["id"]})
         if not ok:
             continue
-        if not frappe.db.exists("MES Item", code):
+        if not frappe.db.exists("Item", code):
             missing_item.append(code)
             continue
 
@@ -207,7 +205,7 @@ def import_job_cards(job_card_nos=None):
     missing_item = []
     for c in cards:
         no = c["job_card_no"]
-        if c["child_code"] and not frappe.db.exists("MES Item", c["child_code"]):
+        if c["child_code"] and not frappe.db.exists("Item", c["child_code"]):
             missing_item.append((no, c["child_code"]))
             continue
         if frappe.db.exists("MES Job Card", no):

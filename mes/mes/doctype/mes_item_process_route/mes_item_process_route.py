@@ -10,6 +10,7 @@ update_master_route lines 173 and 221-228).
 import frappe
 from frappe.model.document import Document
 
+from mes.shop_masters import create_operation
 from mes.route_rules import (
 	RouteError,
 	check_master_steps,
@@ -46,7 +47,7 @@ def resolve_item(child_code):
 	code = str(child_code or "").strip()
 	if not code:
 		raise RouteError("CHILD_CODE_REQUIRED")
-	found = frappe.db.get_value("MES Item", {"name": code}, "name")
+	found = frappe.db.get_value("Item", {"name": code}, "name")
 	if not found:
 		raise RouteError("ITEM_NOT_FOUND: " + code)
 	return str(found)
@@ -83,8 +84,8 @@ def resolve_process(name, create=False):
 	steps are Link fields, so validate() never needs to create a process.
 	"""
 	rows = frappe.db.sql(
-		"SELECT name, process_name FROM `tabMES Process` "
-		"WHERE LOWER(TRIM(process_name)) = LOWER(TRIM(%s)) COLLATE " + SOURCE_COLLATION,
+		"SELECT name, name AS process_name FROM `tabOperation` "
+		"WHERE LOWER(TRIM(name)) = LOWER(TRIM(%s)) COLLATE " + SOURCE_COLLATION,
 		(name,),
 		as_dict=True,
 	)
@@ -95,13 +96,13 @@ def resolve_process(name, create=False):
 	if not create:
 		return None
 	# Flask inserts process_name only (no default_days, no legacy id: the row is new).
-	return frappe.get_doc({"doctype": "MES Process", "process_name": name}).insert().name
+	return create_operation(name).name
 
 
 def resolve_route_processes(names, create=False):
 	"""PM-09, PM-14, PM-16, PM-17 for an edited route, in Flask's order:
 	validate, rename (PM-14), validate, then resolve each name in route order.
-	Returns (names, [MES Process name or None]). Does not write route steps and does
+	Returns (names, [Operation name or None]). Does not write route steps and does
 	not perform job card sync (PM-28 onward, out of scope)."""
 	names = prepare_incoming_route(names)
 	return names, [resolve_process(n, create=create) for n in names]

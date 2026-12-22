@@ -164,7 +164,7 @@ def _run(F):
 	t = Tally()
 
 	# ---- Frappe inputs ------------------------------------------------------------
-	procs = [p.name for p in frappe.get_all("MES Process", fields=["name", "legacy_id"], order_by="legacy_id asc")]
+	procs = [p.name for p in frappe.get_all("Operation", fields=["name"], order_by="custom_legacy_id asc")]
 	steps = frappe.db.sql(
 		"SELECT parent, mes_process FROM `tabMES Item Process Route Step` "
 		"WHERE parenttype='MES Item Process Route' ORDER BY parent, step_no, idx", as_dict=True)

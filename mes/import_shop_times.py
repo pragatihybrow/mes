@@ -29,7 +29,9 @@ How a run becomes a master value:
 
 import frappe
 
-PR = "`tabMES Process`"
+from mes.shop_masters import OPERATIONS
+
+PR = OPERATIONS
 ST = "`tabMES Item Process Route Step`"
 
 SQL = """

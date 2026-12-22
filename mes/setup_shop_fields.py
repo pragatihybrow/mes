@@ -4,10 +4,6 @@
 
 Adds, and nothing else:
 
-  MES Process
-    is_shop_process   Check   this process is planned in the CNC/VMC shop
-    op_type           Select  TURN or MILL, blank when not applicable
-
   MES Item Process Route Step
     cycle_seconds        Int  standard time for ONE piece
     load_unload_seconds  Int  standard load and unload for ONE piece
@@ -20,15 +16,6 @@ filling these in.
 import frappe
 
 FIELDS = {
-    "MES Process": [
-        {"fieldname": "shop_section", "fieldtype": "Section Break",
-         "label": "CNC / VMC Shop"},
-        {"fieldname": "is_shop_process", "fieldtype": "Check",
-         "label": "Planned in CNC/VMC Shop", "default": "0",
-         "description": "Only these steps get the shop panel in Process Master."},
-        {"fieldname": "op_type", "fieldtype": "Select",
-         "label": "Operation Type", "options": "\nTURN\nMILL"},
-    ],
     "MES Item Process Route Step": [
         {"fieldname": "cycle_seconds", "fieldtype": "Int",
          "label": "Cycle Time (sec/piece)",
@@ -75,8 +62,8 @@ def run():
 
     print("\n  counts:")
     print("    processes marked as shop: %d of %d" % (
-        frappe.db.count("MES Process", {"is_shop_process": 1}),
-        frappe.db.count("MES Process")))
+        frappe.db.count("Operation", {"custom_is_shop_process": 1}),
+        frappe.db.count("Operation")))
     print("    route steps with a cycle time: %d of %d" % (
         frappe.db.sql("select count(*) from `tabMES Item Process Route Step`"
                       " where coalesce(cycle_seconds, 0) > 0")[0][0],
@@ -96,8 +83,8 @@ def mark_shop_processes(names=None):
     if not names:
         print("  processes (tick the CNC/VMC ones by passing names):\n")
         for r in frappe.db.sql(
-                "select process_name, coalesce(is_shop_process, 0) as shop"
-                " from `tabMES Process` order by process_name", as_dict=True):
+                "select name as process_name, coalesce(custom_is_shop_process, 0) as shop"
+                " from `tabOperation` order by name", as_dict=True):
             print("    [%s] %s" % ("x" if r["shop"] else " ", r["process_name"]))
         return
 
@@ -105,11 +92,11 @@ def mark_shop_processes(names=None):
     found, missing = [], []
     for name in wanted:
         rows = frappe.db.sql(
-            "select name from `tabMES Process` where process_name = %s",
+            "select name from `tabOperation` where name = %s",
             (name,), as_dict=True)
         if rows:
-            frappe.db.set_value("MES Process", rows[0]["name"],
-                                "is_shop_process", 1)
+            frappe.db.set_value("Operation", rows[0]["name"],
+                                "custom_is_shop_process", 1)
             found.append(name)
         else:
             missing.append(name)

@@ -35,6 +35,8 @@ from datetime import date, datetime, timedelta
 
 import frappe
 
+from mes.shop_masters import OPERATIONS
+
 from mes.job_card_rules import normalize_text, sequence_process_key
 from mes.route_rules import (
     RouteError,
@@ -45,10 +47,9 @@ from mes.route_rules import (
     process_key,
 )
 
-IT = "`tabMES Item`"
 JC = "`tabMES Job Card`"
 PD = "`tabMES Job Card Process Day`"
-PR = "`tabMES Process`"
+PR = OPERATIONS
 RV = "`tabMES Job Card Upload Review`"
 ST = "`tabMES Item Process Route Step`"
 

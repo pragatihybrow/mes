@@ -29,6 +29,8 @@ import uuid
 
 import frappe
 
+from mes.item_master import get_item
+
 from mes.job_card_rules import (
     dedupe_processes,
     normalize_text,
@@ -38,7 +40,6 @@ from mes.pdf_parser import parse_pdf_job_card_format
 from mes.route_rules import incoming_process_name
 
 BL = "`tabMES BOM Link`"
-IT = "`tabMES Item`"
 JC = "`tabMES Job Card`"
 ST = "`tabMES Item Process Route Step`"
 RV = "`tabMES Job Card Upload Review`"
@@ -80,10 +81,7 @@ def review_master_steps(item_code):
 
 
 def item_exists(item_code):
-    rows = frappe.db.sql(
-        "select item_code, item_description from " + IT
-        + " where item_code = %s limit 1", (item_code,), as_dict=True)
-    return rows[0] if rows else None
+    return get_item(item_code)
 
 
 def review_parent_links_detailed(bom_no, child_code, context_parent=""):

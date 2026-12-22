@@ -67,7 +67,7 @@ def _route_state(code):
 
 def _run_frappe(item, names):
 	"""Returns dict(accepted, message, exc, stored_route, changed, new_processes)."""
-	before = set(frappe.get_all("MES Process", pluck="name"))
+	before = set(frappe.get_all("Operation", pluck="name"))
 	try:
 		_names, procs = C.resolve_route_processes(names, create=True)
 		if frappe.db.exists(DOCTYPE, item):
@@ -87,11 +87,11 @@ def _run_frappe(item, names):
 				"steps": [{"step_no": i, "mes_process": p} for i, p in enumerate(procs, 1)],
 			}).insert()
 		stored = [s.mes_process for s in frappe.get_doc(DOCTYPE, item).steps]
-		created = sorted(set(frappe.get_all("MES Process", pluck="name")) - before)
+		created = sorted(set(frappe.get_all("Operation", pluck="name")) - before)
 		return dict(accepted=True, stored=stored, changed=stored != old, new=created)
 	except (ValueError, frappe.ValidationError) as e:
 		frappe.local.message_log = []
-		created = sorted(set(frappe.get_all("MES Process", pluck="name")) - before)
+		created = sorted(set(frappe.get_all("Operation", pluck="name")) - before)
 		return dict(accepted=False, message=str(e), exc=type(e).__name__, new=created)
 
 
@@ -182,9 +182,9 @@ def run(out=None):
 	out = out or OUT
 	if [s[3] for s in _route_state(ITEM)[0]] != BASELINE:
 		raise RuntimeError("Baseline route for %s is not the expected six steps; aborting." % ITEM)
-	if frappe.db.exists("MES Item", MISSING_ITEM):
+	if frappe.db.exists("Item", MISSING_ITEM):
 		raise RuntimeError(MISSING_ITEM + " exists; pick another missing item code.")
-	count_before = frappe.db.count("MES Process")
+	count_before = frappe.db.count("Operation")
 	route_before = _route_state(ITEM)
 
 	results = {}
@@ -213,7 +213,7 @@ def run(out=None):
 			tid, status, entry["flask"], entry["frappe"], ("\n              note: " + note) if note else ""))
 
 	frappe.db.rollback()
-	count_after = frappe.db.count("MES Process")
+	count_after = frappe.db.count("Operation")
 	route_after = _route_state(ITEM)
 	if count_after != count_before or route_after != route_before:
 		raise RuntimeError("Safety check failed: MES Process %s -> %s, route unchanged=%s"

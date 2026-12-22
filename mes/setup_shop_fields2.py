@@ -13,10 +13,6 @@ From the CNC/VMC shop planning prototype:
     tool_change_every_min    or every N minutes
     fixture                  fixture code used on this operation
 
-  MES Machine
-    controller               Fanuc, Siemens, Mitsubishi and so on
-    rate_per_hour            machine rate, Rs per hour
-
 Everything here is a master value a person sets. Nothing is derived.
 """
 
@@ -41,12 +37,6 @@ FIELDS = {
         {"fieldname": "tool_change_every_min", "fieldtype": "Int",
          "label": "Tool change every (min)"},
         {"fieldname": "fixture", "fieldtype": "Data", "label": "Fixture"},
-    ],
-    "MES Machine": [
-        {"fieldname": "controller", "fieldtype": "Data", "label": "Controller",
-         "in_list_view": 1},
-        {"fieldname": "rate_per_hour", "fieldtype": "Float",
-         "label": "Rate (Rs/h)", "precision": "2"},
     ],
 }
 

@@ -34,7 +34,9 @@ Rules applied:
 
 import frappe
 
-PR = "`tabMES Process`"
+from mes.shop_masters import OPERATIONS, create_workstation
+
+PR = OPERATIONS
 ST = "`tabMES Item Process Route Step`"
 
 MACHINES_SQL = """
@@ -114,20 +116,18 @@ def run(apply=0, min_runs=1, reset=0):
     created = 0
     for m in machines:
         code = (m["machine_no"] or "").strip()
-        if not code or frappe.db.exists("MES Machine", code):
+        if not code or frappe.db.exists("Workstation", code):
             continue
         if not apply:
             created += 1
             continue
-        frappe.get_doc({
-            "doctype": "MES Machine",
-            "machine_no": code,
-            "machine_name": (m["machine_name"] or "").strip() or code,
-            "machine_category": (m["machine_category"] or "").strip(),
-            "zone": (m["zone"] or "").strip(),
-            "is_active": 1,
-            "legacy_id": int(m["machine_id"] or 0),
-        }).insert(ignore_permissions=True)
+        create_workstation(
+            code,
+            machine_name=(m["machine_name"] or "").strip() or code,
+            machine_category=(m["machine_category"] or "").strip(),
+            zone=(m["zone"] or "").strip(),
+            legacy_id=int(m["machine_id"] or 0),
+        )
         created += 1
     print("  machines %s: %d" % ("created" if apply else "would create", created))
 
@@ -209,7 +209,7 @@ def run(apply=0, min_runs=1, reset=0):
                 if frappe.db.exists("MES Item Process Machine", name):
                     continue
 
-                if not frappe.db.exists("MES Machine", u["machine_no"]):
+                if not frappe.db.exists("Workstation", u["machine_no"]):
                     continue
 
                 frappe.get_doc({
@@ -244,7 +244,7 @@ def run(apply=0, min_runs=1, reset=0):
     print("  machine-specific cycle overrides  : %d" % overrides)
     print("  no matching route step            : %d" % no_step)
     print()
-    print("  MES Machine rows              : %d" % frappe.db.count("MES Machine"))
+    print("  Workstation rows              : %d" % frappe.db.count("Workstation"))
     print("  MES Item Process Machine rows : %d"
           % frappe.db.count("MES Item Process Machine"))
 

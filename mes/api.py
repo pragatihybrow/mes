@@ -6,8 +6,8 @@ browser-side bridge (jms/js/frappe_bridge.js) rewrites those calls to
 
 Table mapping from the Flask schema:
     bom_links      -> `tabMES BOM Link`   (id -> legacy_id)
-    items          -> `tabMES Item`
-    processes      -> `tabMES Process`    (name == process_name)
+    items          -> `tabItem` (ERPNext)
+    processes      -> `tabOperation` (ERPNext)
     item_processes -> `tabMES Item Process Route Step`
                       (ip.parent == item_code, ip.mes_process == process name)
 """
@@ -17,17 +17,21 @@ import re
 
 import frappe
 
+from mes.shop_masters import OPERATIONS
+
+from mes.item_master import ITEMS, create_item, get_item, update_item
+
 BL = "`tabMES BOM Link`"
-IT = "`tabMES Item`"
-PR = "`tabMES Process`"
+IT = ITEMS
+PR = OPERATIONS
 IP = "`tabMES Item Process Route Step`"
 RT = "`tabMES Item Process Route`"
 ST = "`tabMES Item Process Route Step`"
 CL = "`tabMES Process Master Change Log`"
 
 DOCTYPES = [
-    "MES Process",
-    "MES Item",
+    "Operation",
+    "Item",
     "MES Item Process Route",
     "MES Item Process Route Step",
     "MES Job Card",
@@ -173,17 +177,11 @@ def _child_counts(item_codes):
 # --------------------------------------------------------------------------
 
 def bom_item(item_code, **kwargs):
-    rows = frappe.db.sql(
-        "select item_code, item_description, item_type, make_default, material, "
-        "size, part_name from " + IT + " where item_code = %s limit 1",
-        (item_code,),
-        as_dict=True,
-    )
-    if not rows:
+    item = get_item(item_code)
+    if not item:
         frappe.local.response["http_status_code"] = 404
         return {"success": False, "error": "Item not found"}
 
-    item = rows[0]
     item["processes"] = _processes_for_items([item_code]).get(item_code, [])
     item["child_count"] = _child_counts([item_code]).get(item_code, 0)
     item["parents"] = frappe.db.sql(
@@ -614,15 +612,9 @@ def _actor():
 
 def _item_snapshot(item_code):
     """Item fields plus ordered routing, for the audit log."""
-    rows = frappe.db.sql(
-        "select item_code, item_description, item_type, make_default, material, "
-        "size, part_name from " + IT + " where item_code = %s limit 1",
-        (item_code,),
-        as_dict=True,
-    )
-    if not rows:
+    item = get_item(item_code)
+    if not item:
         return None
-    item = rows[0]
     item["processes"] = _processes_for_items([item_code]).get(item_code, [])
     item["child_count"] = _child_counts([item_code]).get(item_code, 0)
     return item
@@ -643,20 +635,18 @@ def bom_item_create(**kwargs):
 
     assert_safe_schema()
 
-    if frappe.db.sql("select item_code from " + IT + " where item_code = %s for update",
-                     (item_code,)):
+    if get_item(item_code, for_update=True):
         return _fail("Item '" + item_code + "' already exists")
 
-    frappe.get_doc({
-        "doctype": "MES Item",
-        "item_code": item_code,
-        "item_description": kwargs.get("item_description") or None,
-        "item_type": kwargs.get("item_type") or "PART",
-        "make_default": kwargs.get("make_default") or None,
-        "material": kwargs.get("material") or None,
-        "size": kwargs.get("size") or None,
-        "part_name": kwargs.get("part_name") or None,
-    }).insert(ignore_permissions=True)
+    create_item(
+        item_code,
+        kwargs.get("item_description"),
+        item_type=kwargs.get("item_type") or "PART",
+        make_default=kwargs.get("make_default"),
+        material=kwargs.get("material"),
+        size=kwargs.get("size"),
+        part_name=kwargs.get("part_name"),
+    )
 
     processes = _as_list(kwargs.get("processes"))
     sync = None
@@ -681,27 +671,19 @@ def bom_item_update(item_code, **kwargs):
 
     assert_safe_schema()
 
-    frappe.db.sql("select item_code from " + IT + " where item_code = %s for update",
-                  (item_code,))
+    get_item(item_code, for_update=True)
     old_data = _item_snapshot(item_code)
     if not old_data:
         return _fail("Item not found", 404)
 
-    frappe.db.sql(
-        "update " + IT + " set item_description = %s, item_type = %s, make_default = %s, "
-        "material = %s, size = %s, part_name = %s, modified = %s, modified_by = %s "
-        "where item_code = %s",
-        (
-            kwargs.get("item_description") or None,
-            kwargs.get("item_type") or "PART",
-            kwargs.get("make_default") or None,
-            kwargs.get("material") or None,
-            kwargs.get("size") or None,
-            kwargs.get("part_name") or None,
-            frappe.utils.now(),
-            frappe.session.user,
-            item_code,
-        ),
+    update_item(
+        item_code,
+        kwargs.get("item_description"),
+        item_type=kwargs.get("item_type") or "PART",
+        make_default=kwargs.get("make_default"),
+        material=kwargs.get("material"),
+        size=kwargs.get("size"),
+        part_name=kwargs.get("part_name"),
     )
 
     sync = {"synced": [], "legacy_deferred": [], "active_preserved": [],
@@ -738,19 +720,19 @@ def bom_item_update(item_code, **kwargs):
 def bom_item_delete(item_code, **kwargs):
     """DELETE /api/bom/item/<item_code>.
 
-    MySQL relied on ON DELETE CASCADE for bom_links and item_processes.
-    Frappe has no cascade, so the dependents are removed explicitly.
+    Removes the item from Process Master (route and BOM links). The ERPNext
+    Item is shared with stock, buying and selling, so it is never deleted here.
     """
-    if not frappe.db.exists("MES Item", item_code):
+    if not frappe.db.exists("Item", item_code):
         return _fail("Item not found", 404)
 
     frappe.db.sql("delete from " + ST + " where parent = %s", (item_code,))
     frappe.db.sql("delete from " + RT + " where name = %s", (item_code,))
     frappe.db.sql("delete from " + BL + " where parent_code = %s or child_code = %s",
                   (item_code, item_code))
-    frappe.db.sql("delete from " + IT + " where item_code = %s", (item_code,))
 
-    return {"success": True, "message": "Item '" + item_code + "' deleted!"}
+    return {"success": True,
+            "message": "Route and BOM links removed for '" + item_code + "'. The Item was kept."}
 
 
 def bom_item_changes(item_code, **kwargs):
@@ -795,11 +777,7 @@ def bom_link_create(**kwargs):
     if parent == child:
         return _fail("Item cannot be its own child")
 
-    found = {
-        r[0] for r in frappe.db.sql(
-            "select item_code from " + IT + " where item_code in (%s, %s)", (parent, child)
-        )
-    }
+    found = set(frappe.get_all("Item", filters={"name": ("in", [parent, child])}, pluck="name"))
     if parent not in found:
         return _fail("Parent '" + parent + "' not found", 404)
     if child not in found:

@@ -191,8 +191,8 @@ def run(out=None, items=None):
 
 	counts, orphans, src_routes, src_desc = _read_source(items)
 	target = {
-		"processes": frappe.db.count("MES Process"),
-		"items": frappe.db.count("MES Item"),
+		"processes": frappe.db.count("Operation"),
+		"items": frappe.db.count("Item"),
 		"routes": frappe.db.count("MES Item Process Route"),
 		"steps": frappe.db.count("MES Item Process Route Step", {"parenttype": "MES Item Process Route"}),
 	}
@@ -236,7 +236,7 @@ def run(out=None, items=None):
 	for code in items:
 		flask_steps = src_routes.get(code) or []
 		frappe_steps = _frappe_route(code)
-		desc = src_desc.get(code) or frappe.db.get_value("MES Item", code, "item_description")
+		desc = src_desc.get(code) or frappe.db.get_value("Item", code, "item_name")
 		same = bool(flask_steps) and flask_steps == frappe_steps
 		parts.append(
 			'<section class="card"><div class="head"><div><div class="title">%s</div>'

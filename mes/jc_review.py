@@ -22,12 +22,16 @@ import json
 
 import frappe
 
+from mes.shop_masters import OPERATIONS
+
+from mes.item_master import ITEMS, create_item, get_item
+
 from mes.job_card_rules import normalize_text
 from mes.jc_upload import review_parent_links_detailed
 
 BL = "`tabMES BOM Link`"
-IT = "`tabMES Item`"
-PR = "`tabMES Process`"
+IT = ITEMS
+PR = OPERATIONS
 ST = "`tabMES Item Process Route Step`"
 RV = "`tabMES Job Card Upload Review`"
 
@@ -43,10 +47,7 @@ BATCH_FIELDS = (
 def bom_item(code, cache):
     """Own BOMs, ordered route and outgoing links for a code, cached per call."""
     if code not in cache:
-        rows = frappe.db.sql(
-            "select item_code, item_description, item_type, material, size from "
-            + IT + " where item_code = %s", (code,), as_dict=True)
-        item = rows[0] if rows else {}
+        item = get_item(code) or {}
 
         edges = frappe.db.sql(
             "select b.bom_no, b.child_code, b.make_buy, b.is_alternate,"
@@ -325,7 +326,6 @@ def review_create_process_master(review_id, **kwargs):
 
     Creates a new item in Process Master and writes its route.
     """
-    from mes.jc_upload import item_exists
     from mes.route_rules import RouteError, incoming_process_name
     from mes.route_sync import assert_safe_schema, update_master_route
 
@@ -364,22 +364,23 @@ def review_create_process_master(review_id, **kwargs):
             return {"success": False, "status": "PROCESS_ROUTE_REQUIRED",
                     "error": "At least one reviewed process is required."}
 
-        if item_exists(item_code):
+        if frappe.db.exists("MES Item Process Route", item_code):
             frappe.local.response["http_status_code"] = 409
             return {"success": False, "status": "ITEM_ALREADY_EXISTS",
                     "error": "This item already exists in Process Master. "
                              "Use the update option instead."}
 
-        frappe.get_doc({
-            "doctype": "MES Item",
-            "item_code": item_code,
-            "item_description": item_description,
-            "item_type": "PART",
-            "make_default": "A",
-            "material": material or None,
-            "size": size or None,
-            "part_name": part_name or None,
-        }).insert(ignore_permissions=True)
+        # The Item may already exist in ERPNext without a route. Keep it as is.
+        if not get_item(item_code):
+            create_item(
+                item_code,
+                item_description,
+                item_type="PART",
+                make_default="A",
+                material=material,
+                size=size,
+                part_name=part_name,
+            )
 
         uploaded = [incoming_process_name(p) for p in uploaded]
         update_master_route(

@@ -179,8 +179,8 @@ def run(out=None):
 		return rules.setdefault(rid, Rule(rid, title))
 
 	# ---- load target data once -------------------------------------------------
-	items = set(frappe.get_all("MES Item", pluck="name"))
-	proc_id = {p.name: p.legacy_id for p in frappe.get_all("MES Process", fields=["name", "legacy_id"])}
+	items = set(frappe.get_all("Item", pluck="name"))
+	proc_id = {p.name: p.legacy_id for p in frappe.get_all("Operation", fields=["name", "custom_legacy_id as legacy_id"])}
 	steps = defaultdict(list)
 	for s in frappe.db.sql(
 		"SELECT parent, step_no, mes_process, legacy_id, idx FROM `tabMES Item Process Route Step` "
@@ -446,7 +446,7 @@ def run(out=None):
 	# ---- PM-17: Frappe only, inside a savepoint that is rolled back --------------
 	r17 = rule("PM-17", "Create process when no match (Frappe only, rolled back)")
 	sp = "pm17_test"
-	before = frappe.db.count("MES Process")
+	before = frappe.db.count("Operation")
 	frappe.db.savepoint(sp)
 	try:
 		route = [sorted(proc_id)[0], "__PM17 New Process__", "cnc machining"]
@@ -463,20 +463,20 @@ def run(out=None):
 		decisions = [("insert" if w[0] == "insert" else "id") for w in want]
 		r17.check({"route": route, "step": "Flask decisions (insert/id) vs Frappe"},
 			decisions, [("insert" if r and legacy.get(r) is None and r not in legacy else "id") for r in resolved], example=True)
-		new = frappe.get_doc("MES Process", "__PM17 New Process__") if frappe.db.exists("MES Process", "__PM17 New Process__") else None
+		new = frappe.get_doc("Operation", "__PM17 New Process__") if frappe.db.exists("Operation", "__PM17 New Process__") else None
 		r17.check({"created record": "__PM17 New Process__"},
 			{"process_name": "__PM17 New Process__", "legacy_id": 0, "default_days": 0},
 			new and {"process_name": new.process_name, "legacy_id": new.legacy_id or 0, "default_days": new.default_days or 0}, example=True)
-		r17.check({"inserts in this transaction": route}, 1, frappe.db.count("MES Process") - before, example=True)
+		r17.check({"inserts in this transaction": route}, 1, frappe.db.count("Operation") - before, example=True)
 		again = _call(C.resolve_route_processes, ["__pm17 NEW process__"], create=True)
 		r17.check({"second save, other casing": "__pm17 NEW process__"}, ("ok", (("__pm17 NEW process__",), ["__PM17 New Process__"])),
 			again, example=True)
 		r17.check({"ambiguous name never inserts": "Førging"}, ("err", "Ambiguous process identity: Førging"),
 			_call(C.resolve_route_processes, ["Førging"], create=True), example=True)
-		r17.check({"count after ambiguous": "Førging"}, 1, frappe.db.count("MES Process") - before)
+		r17.check({"count after ambiguous": "Førging"}, 1, frappe.db.count("Operation") - before)
 	finally:
 		frappe.db.rollback(save_point=sp)
-	r17.check({"after rollback": "MES Process count"}, before, frappe.db.count("MES Process"), example=True)
+	r17.check({"after rollback": "Operation count"}, before, frappe.db.count("Operation"), example=True)
 
 	# ---- Real save path (insert/save hooks), rolled back ------------------------
 	save = rule("SAVE", "Controller runs on real save")

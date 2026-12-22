@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -96,7 +96,11 @@ app_license = "mit"
 # ------------
 
 # before_install = "mes.install.before_install"
-# after_install = "mes.install.after_install"
+after_install = [
+    "mes.item_master.ensure_custom_fields",
+    "mes.shop_masters.ensure_custom_fields",
+]
+after_migrate = after_install
 
 # Uninstallation
 # ------------

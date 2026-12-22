@@ -1,8 +1,7 @@
-"""Create the machine masters for CNC/VMC shop planning. Idempotent.
+"""Create the step/machine table for CNC/VMC shop planning. Idempotent.
 
     bench --site jms.localhost execute mes.setup_machine_doctypes.run
 
-  MES Machine                one row per physical machine
   MES Item Process Machine   which machines may run a given route step
 
 The second is keyed by item_code plus step_no, not by the step row's name,
@@ -14,34 +13,6 @@ import frappe
 
 MODULE = "MES"
 
-MACHINE = {
-    "doctype": "DocType",
-    "name": "MES Machine",
-    "module": MODULE,
-    "custom": 0,
-    "autoname": "field:machine_no",
-    "naming_rule": "By fieldname",
-    "title_field": "machine_no",
-    "fields": [
-        {"fieldname": "machine_no", "fieldtype": "Data", "label": "Machine No",
-         "reqd": 1, "unique": 1, "in_list_view": 1},
-        {"fieldname": "machine_name", "fieldtype": "Data",
-         "label": "Machine Name", "in_list_view": 1},
-        {"fieldname": "machine_category", "fieldtype": "Data",
-         "label": "Category", "in_list_view": 1},
-        {"fieldname": "zone", "fieldtype": "Data", "label": "Zone",
-         "in_list_view": 1},
-        {"fieldname": "op_type", "fieldtype": "Select", "label": "Operation Type",
-         "options": "\nTURN\nMILL"},
-        {"fieldname": "is_active", "fieldtype": "Check", "label": "Active",
-         "default": "1"},
-        {"fieldname": "legacy_id", "fieldtype": "Int", "label": "Legacy ID",
-         "read_only": 1},
-    ],
-    "permissions": [{"role": "System Manager", "read": 1, "write": 1,
-                     "create": 1, "delete": 1}],
-}
-
 ITEM_PROCESS_MACHINE = {
     "doctype": "DocType",
     "name": "MES Item Process Machine",
@@ -51,13 +22,13 @@ ITEM_PROCESS_MACHINE = {
     "naming_rule": "Expression",
     "fields": [
         {"fieldname": "item_code", "fieldtype": "Link", "label": "Item",
-         "options": "MES Item", "reqd": 1, "in_list_view": 1},
+         "options": "Item", "reqd": 1, "in_list_view": 1},
         {"fieldname": "step_no", "fieldtype": "Int", "label": "Step No",
          "reqd": 1, "in_list_view": 1},
         {"fieldname": "process_name", "fieldtype": "Data", "label": "Process",
          "in_list_view": 1},
         {"fieldname": "machine", "fieldtype": "Link", "label": "Machine",
-         "options": "MES Machine", "reqd": 1, "in_list_view": 1},
+         "options": "Workstation", "reqd": 1, "in_list_view": 1},
         {"fieldname": "is_main", "fieldtype": "Check", "label": "Main Machine",
          "default": "0", "in_list_view": 1,
          "description": "The first machine this step ever ran on. "
@@ -105,12 +76,11 @@ def _ensure(spec):
 
 
 def run():
-    _ensure(MACHINE)
     _ensure(ITEM_PROCESS_MACHINE)
     frappe.db.commit()
 
     print("\n  verify:")
-    for name in ("MES Machine", "MES Item Process Machine"):
+    for name in ("MES Item Process Machine",):
         meta = frappe.get_meta(name)
         print("    %-30s %d fields, %d rows" % (
             name, len(meta.fields), frappe.db.count(name)))
