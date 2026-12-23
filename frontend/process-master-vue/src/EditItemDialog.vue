@@ -44,7 +44,76 @@ const form = ref({
   part_name: "",
 });
 
+const DETAIL_FIELDS = [
+  { key: "time_in_mins", label: "Operation Time (min)", type: "number" },
+  { key: "setup_minutes", label: "Setup (min)", type: "number" },
+  { key: "cycle_seconds", label: "Cycle (sec)", type: "number" },
+  { key: "load_unload_seconds", label: "Load / Unload (sec)", type: "number" },
+  { key: "inspection_every_pcs", label: "Inspect Every (pcs)", type: "number" },
+  { key: "inspection_every_min", label: "Inspect Every (min)", type: "number" },
+  { key: "tool_change_every_pcs", label: "Tool Change Every (pcs)", type: "number" },
+  { key: "tool_change_every_min", label: "Tool Change Every (min)", type: "number" },
+  { key: "fixture", label: "Fixture", type: "text" },
+  { key: "plan_with", label: "Plan With", type: "text" },
+];
+
+function blankValues() {
+  return Object.fromEntries(DETAIL_FIELDS.map((f) => [f.key, ""]));
+}
+
+let nextId = 0;
+
+function newStep(name = "") {
+  return {
+    id: ++nextId,
+    name,
+    loadedName: name,
+    loaded: blankValues(),
+    values: blankValues(),
+    open: false,
+  };
+}
+
+/* Saved values belong to one operation. A different operation starts blank. */
+function onNameChange(step) {
+  const saved = step.name === step.loadedName ? step.loaded : blankValues();
+  step.values = { ...saved };
+}
+
+function changedDetails(step) {
+  const base = step.name === step.loadedName ? step.loaded : blankValues();
+  const out = {};
+  for (const f of DETAIL_FIELDS) {
+    const value = String(step.values[f.key] ?? "").trim();
+    if (value !== String(base[f.key])) out[f.key] = value;
+  }
+  return out;
+}
+
+async function loadDetails(itemCode) {
+  detailsLoading.value = true;
+  const steps = routeSteps.value;
+  try {
+    const data = await call("/api/shop/step_times/" + encodeURIComponent(itemCode));
+    (data.steps || []).forEach((saved, i) => {
+      const step = steps[i];
+      if (!step) return;
+      const values = blankValues();
+      for (const f of DETAIL_FIELDS) {
+        values[f.key] = String(saved[f.key] || "");
+      }
+      step.loaded = values;
+      step.values = { ...values };
+    });
+  } catch (e) {
+    error.value = "Operation details could not be loaded: " + String(e.message || e);
+  } finally {
+    detailsLoading.value = false;
+  }
+}
+
 const routeSteps = ref([]);
+const detailsLoading = ref(false);
 const remark = ref("");
 const processOptions = ref([]);
 const saving = ref(false);
@@ -97,16 +166,17 @@ watch(
       size: it.size || "",
       part_name: it.part_name || "",
     };
-    routeSteps.value = (it.processes || []).map((p) => p.process_name);
+    routeSteps.value = (it.processes || []).map((p) => newStep(p.process_name));
     remark.value = "";
     error.value = "";
     loadProcesses();
+    loadDetails(form.value.item_code);
   },
   { immediate: true }
 );
 
 function addStep() {
-  routeSteps.value.push("");
+  routeSteps.value.push({ ...newStep(), open: true });
 }
 
 function removeStep(i) {
@@ -130,7 +200,8 @@ async function save() {
     error.value = "Remark / reason for change is required.";
     return;
   }
-  const processes = routeSteps.value.map((s) => (s || "").trim()).filter(Boolean);
+  const steps = routeSteps.value.filter((s) => (s.name || "").trim());
+  const processes = steps.map((s) => s.name.trim());
   if (!processes.length) {
     error.value = "A nonempty Process Master route is required.";
     return;
@@ -147,6 +218,7 @@ async function save() {
         body: JSON.stringify({
           ...fields,
           processes,
+          operation_details: steps.map(changedDetails),
           change_remark: remark.value.trim(),
         }),
       }
@@ -209,22 +281,37 @@ async function save() {
     <div class="pmv-edit-section">
       <label>Process Routing</label>
       <div class="pmv-step-list">
-        <div v-for="(step, i) in routeSteps" :key="i" class="pmv-step-row">
-          <span class="pmv-step-no">{{ i + 1 }}</span>
-          <Select
-            v-model="routeSteps[i]"
-            :options="processOptions"
-            editable
-            placeholder="Select or type a process"
-            class="pmv-step-select"
-          />
-          <Button icon="pi pi-arrow-up" text rounded :disabled="i === 0"
-                  @click="moveStep(i, -1)" aria-label="Move up" />
-          <Button icon="pi pi-arrow-down" text rounded
-                  :disabled="i === routeSteps.length - 1"
-                  @click="moveStep(i, 1)" aria-label="Move down" />
-          <Button icon="pi pi-times" text rounded severity="danger"
-                  @click="removeStep(i)" aria-label="Remove" />
+        <div v-for="(step, i) in routeSteps" :key="step.id" class="pmv-step-card">
+          <div class="pmv-step-row">
+            <Button :icon="step.open ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+                    text rounded severity="secondary"
+                    @click="step.open = !step.open"
+                    :aria-expanded="step.open" aria-label="Operation details" />
+            <span class="pmv-step-no">{{ i + 1 }}</span>
+            <Select
+              v-model="step.name"
+              :options="processOptions"
+              editable
+              placeholder="Select or type a process"
+              class="pmv-step-select"
+              @update:modelValue="onNameChange(step)"
+            />
+            <Button icon="pi pi-arrow-up" text rounded :disabled="i === 0"
+                    @click="moveStep(i, -1)" aria-label="Move up" />
+            <Button icon="pi pi-arrow-down" text rounded
+                    :disabled="i === routeSteps.length - 1"
+                    @click="moveStep(i, 1)" aria-label="Move down" />
+            <Button icon="pi pi-times" text rounded severity="danger"
+                    @click="removeStep(i)" aria-label="Remove" />
+          </div>
+          <div v-if="step.open" class="pmv-edit-grid pmv-step-fields">
+            <div v-for="f in DETAIL_FIELDS" :key="f.key" class="pmv-edit-field">
+              <label>{{ f.label }}</label>
+              <InputText v-model="step.values[f.key]" :type="f.type"
+                         :min="f.type === 'number' ? 0 : undefined"
+                         :disabled="detailsLoading" />
+            </div>
+          </div>
         </div>
         <p v-if="!routeSteps.length" class="pmv-step-empty">No process steps.</p>
       </div>
@@ -239,7 +326,8 @@ async function save() {
     <template #footer>
       <Button label="Cancel" severity="secondary" text :disabled="saving"
               @click="open = false" />
-      <Button label="Save Changes" icon="pi pi-check" :loading="saving" @click="save" />
+      <Button label="Save Changes" icon="pi pi-check" :loading="saving"
+              :disabled="detailsLoading" @click="save" />
     </template>
   </Dialog>
 </template>
@@ -269,7 +357,10 @@ async function save() {
   flex-direction: column;
   gap: 8px;
 }
+.pmv-step-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px; }
 .pmv-step-row { display: flex; align-items: center; gap: 8px; }
+.pmv-step-fields { padding: 10px 6px 4px; }
+.pmv-step-fields :deep(input) { width: 100%; min-width: 0; }
 .pmv-step-no {
   width: 26px; height: 26px; flex: none;
   display: flex; align-items: center; justify-content: center;

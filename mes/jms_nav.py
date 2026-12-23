@@ -4,6 +4,8 @@ Mirrors sidebar_groups in the Flask base.html. Pages are added to PAGES as
 they are ported, so the sidebar never shows a dead link.
 """
 
+import os
+
 import frappe
 
 # The page users land on. Change this as new pages are ported.
@@ -61,8 +63,14 @@ def page_label(key):
 
 
 def asset_version():
-    """Cache buster for the ported CSS and JS."""
-    return frappe.utils.cstr(frappe.local.conf.get("app_version") or "1")
+    """Cache buster for the ported CSS and JS: changes when any asset changes."""
+    root = frappe.get_app_path("mes", "public", "jms")
+    latest = max(
+        (os.path.getmtime(os.path.join(folder, name))
+         for folder, _dirs, files in os.walk(root) for name in files),
+        default=0,
+    )
+    return str(int(latest))
 
 
 def page_context(context, current_key=None):

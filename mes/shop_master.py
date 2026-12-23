@@ -89,6 +89,11 @@ def step_times(item_code, **kwargs):
             "first_run": str(m["first_run"]) if m["first_run"] else "",
         })
 
+    # Operation time lives on BOM Operation; the step name is that row's name.
+    operation_times = dict(frappe.db.sql(
+        "select name, time_in_mins from `tabBOM Operation` where name in %s",
+        (tuple(r["name"] for r in rows),)))
+
     shop = _shop_processes()
     steps = []
     for r in rows:
@@ -108,6 +113,7 @@ def step_times(item_code, **kwargs):
             "step_id": r["name"],
             "step_no": r["step_no"],
             "process_name": r["mes_process"],
+            "time_in_mins": float(operation_times.get(r["name"]) or 0),
             "is_shop_process": bool(is_shop),
             "op_type": op_type,
             "cycle_seconds": int(r["cycle_seconds"] or 0),
@@ -262,6 +268,63 @@ def save_step_times(item_code, **kwargs):
         "message": "%d step%s saved." % (len(updates),
                                          "" if len(updates) == 1 else "s"),
     }
+
+
+DETAIL_NUMBERS = (
+    "time_in_mins", "cycle_seconds", "load_unload_seconds", "setup_minutes",
+    "inspection_every_pcs", "inspection_every_min",
+    "tool_change_every_pcs", "tool_change_every_min",
+)
+DETAIL_TEXTS = ("fixture", "plan_with")
+
+
+def clean_operation_details(details):
+    """One {field: value} per route step, holding only the edited fields.
+
+    Raises ValueError so the caller can refuse before anything is saved.
+    """
+    cleaned = []
+    for step_no, entry in enumerate(details, 1):
+        entry = entry or {}
+        values = {}
+        for key in DETAIL_NUMBERS:
+            if key not in entry:
+                continue
+            try:
+                number = float(entry[key] or 0)
+                if key != "time_in_mins":
+                    number = int(number)
+            except (TypeError, ValueError):
+                raise ValueError("Step %d: %s must be a number." % (step_no, key))
+            if number < 0:
+                raise ValueError("Step %d: %s cannot be negative." % (step_no, key))
+            if key == "time_in_mins":
+                if not number:
+                    raise ValueError("Step %d: operation time must be above 0." % step_no)
+                values[key] = number
+            else:
+                values["custom_" + key] = number
+        for key in DETAIL_TEXTS:
+            if key in entry:
+                values["custom_" + key] = str(entry[key] or "").strip()[:140]
+        cleaned.append(values)
+    return cleaned
+
+
+def save_operation_details(item_code, cleaned):
+    """Write onto the default BOM's operations, in route order.
+
+    Applies to every operation, not only CNC/VMC shop processes. The caller's
+    request owns the transaction, so there is no commit here.
+    """
+    names = [r[0] for r in frappe.db.sql(
+        "select name from " + ST + " where parent = %s order by step_no, name",
+        (item_code,))]
+    if len(names) != len(cleaned):
+        frappe.throw("Route and operation details do not match. Reload and try again.")
+    for name, values in zip(names, cleaned):
+        if values:
+            frappe.db.set_value("BOM Operation", name, values, update_modified=False)
 
 
 def machine_list(**kwargs):

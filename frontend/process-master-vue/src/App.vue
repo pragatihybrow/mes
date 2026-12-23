@@ -70,22 +70,21 @@ function isShopStep(stepNo) {
 
 function stepDetails(stepNo) {
     const s = shopSteps.value[stepNo];
-    if (!s) return "";
+    if (!s) return [];
 
-    const parts = [];
-    const add = (label, value, unit = "") => {
-        if (value) parts.push(label + " " + value + unit);
-    };
-    add("Cycle", s.cycle_seconds, "s");
-    add("Load/unload", s.load_unload_seconds, "s");
-    add("Setup", s.setup_minutes, " min");
-    add("Inspect every", s.inspection_every_pcs, " pcs");
-    add("Inspect every", s.inspection_every_min, " min");
-    add("Tool change every", s.tool_change_every_pcs, " pcs");
-    add("Tool change every", s.tool_change_every_min, " min");
-    add("Fixture", s.fixture);
-    add("Plan with", s.plan_with);
-    return parts.join(" · ");
+    const show = (value, unit = "") => (value ? value + unit : "-");
+    return [
+        ["Operation Time", show(s.time_in_mins, " min")],
+        ["Setup", show(s.setup_minutes, " min")],
+        ["Cycle", show(s.cycle_seconds, " sec")],
+        ["Load / Unload", show(s.load_unload_seconds, " sec")],
+        ["Inspect Every (pcs)", show(s.inspection_every_pcs)],
+        ["Inspect Every (min)", show(s.inspection_every_min)],
+        ["Tool Change Every (pcs)", show(s.tool_change_every_pcs)],
+        ["Tool Change Every (min)", show(s.tool_change_every_min)],
+        ["Fixture", show(s.fixture)],
+        ["Plan With", show(s.plan_with)]
+    ];
 }
 
 function shopSummary(stepNo) {
@@ -2678,17 +2677,29 @@ onMounted(
                                     :key="process.step_no + ':' + process.process_name"
                                     class="pmv-detail-process-wrap"
                                 >
-                                    <div class="pmv-detail-process">
-                                        <span>{{ process.step_no }}</span>
-                                        <strong>{{ process.process_name }}</strong>
-                                    </div>
+                                    <details class="pmv-step-collapse">
+                                        <summary class="pmv-detail-process">
+                                            <span>{{ process.step_no }}</span>
+                                            <strong>{{ process.process_name }}</strong>
+                                            <i class="pi pi-chevron-down pmv-step-chevron"></i>
+                                        </summary>
 
-                                    <div
-                                        v-if="stepDetails(process.step_no)"
-                                        class="pmv-step-details"
-                                    >
-                                        {{ stepDetails(process.step_no) }}
-                                    </div>
+                                        <div
+                                            v-if="stepDetails(process.step_no).length"
+                                            class="pmv-info-grid pmv-step-grid"
+                                        >
+                                            <div
+                                                v-for="[label, value] in stepDetails(process.step_no)"
+                                                :key="label"
+                                            >
+                                                <span>{{ label }}</span>
+                                                <strong>{{ value }}</strong>
+                                            </div>
+                                        </div>
+                                        <div v-else class="pmv-detail-empty">
+                                            No operation details.
+                                        </div>
+                                    </details>
 
                                     <div
                                         v-if="isShopStep(process.step_no)"
@@ -3149,7 +3160,11 @@ onMounted(
    .pmv-page so the dark theme works. Type matches the detail column. */
 
 .pmv-detail-process-wrap { display: block; min-width: 0; }
-.pmv-step-details { padding: 4px 10px; font-size: 12px; opacity: 0.75; }
+.pmv-step-collapse > summary { cursor: pointer; list-style: none; }
+.pmv-step-collapse > summary::-webkit-details-marker { display: none; }
+.pmv-step-chevron { margin-left: auto; transition: transform 0.15s; }
+.pmv-step-collapse[open] .pmv-step-chevron { transform: rotate(180deg); }
+.pmv-step-grid { margin: 8px 0; }
 .pmv-material { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; font-size: 13px; }
 .pmv-material small { flex-basis: 100%; }
 
