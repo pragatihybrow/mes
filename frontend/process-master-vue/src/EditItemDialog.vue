@@ -12,6 +12,7 @@ import Button from "primevue/button";
 import Dialog from "primevue/dialog";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";
+import MultiSelect from "primevue/multiselect";
 import Select from "primevue/select";
 import Textarea from "primevue/textarea";
 
@@ -70,14 +71,55 @@ function newStep(name = "") {
     loadedName: name,
     loaded: blankValues(),
     values: blankValues(),
+    loadedMachines: blankMachines(),
+    machines: blankMachines(),
     open: false,
   };
+}
+
+function blankMachines() {
+  return { main: "", alternates: [] };
+}
+
+function copyMachines(m) {
+  return { main: m.main, alternates: [...m.alternates] };
+}
+
+async function loadMachineOptions() {
+  if (machineOptions.value.length) return;
+  try {
+    const data = await call("/api/shop/machines");
+    machineOptions.value = (data.machines || []).map((m) => ({
+      value: m.machine_no,
+      label: m.machine_name && m.machine_name !== m.machine_no
+        ? m.machine_no + " - " + m.machine_name
+        : m.machine_no,
+    }));
+  } catch (e) {
+    error.value = "Machines could not be loaded: " + String(e.message || e);
+  }
+}
+
+/* Machines are stored by step number, so a route change resends them all. */
+function machinesToSave(steps) {
+  if (!detailsLoaded.value) return undefined;
+  const route = steps.map((s) => s.name.trim());
+  const changed =
+    JSON.stringify(route) !== JSON.stringify(loadedRoute.value) ||
+    steps.some((s) => JSON.stringify(s.machines) !== JSON.stringify(s.loadedMachines));
+  if (!changed) return undefined;
+  return steps.map((s) => ({
+    main: s.machines.main || "",
+    alternates: s.machines.alternates,
+  }));
 }
 
 /* Saved values belong to one operation. A different operation starts blank. */
 function onNameChange(step) {
   const saved = step.name === step.loadedName ? step.loaded : blankValues();
   step.values = { ...saved };
+  step.machines = copyMachines(
+    step.name === step.loadedName ? step.loadedMachines : blankMachines());
 }
 
 function changedDetails(step) {
@@ -92,6 +134,7 @@ function changedDetails(step) {
 
 async function loadDetails(itemCode) {
   detailsLoading.value = true;
+  detailsLoaded.value = false;
   const steps = routeSteps.value;
   try {
     const data = await call("/api/shop/step_times/" + encodeURIComponent(itemCode));
@@ -104,7 +147,17 @@ async function loadDetails(itemCode) {
       }
       step.loaded = values;
       step.values = { ...values };
+
+      const rows = saved.machines || [];
+      const main = rows.find((m) => m.is_main);
+      const machines = {
+        main: main ? main.machine : rows.length ? "" : saved.workstation || "",
+        alternates: rows.filter((m) => !m.is_main).map((m) => m.machine),
+      };
+      step.loadedMachines = machines;
+      step.machines = copyMachines(machines);
     });
+    detailsLoaded.value = true;
   } catch (e) {
     error.value = "Operation details could not be loaded: " + String(e.message || e);
   } finally {
@@ -114,6 +167,9 @@ async function loadDetails(itemCode) {
 
 const routeSteps = ref([]);
 const detailsLoading = ref(false);
+const detailsLoaded = ref(false);
+const loadedRoute = ref([]);
+const machineOptions = ref([]);
 const remark = ref("");
 const processOptions = ref([]);
 const saving = ref(false);
@@ -167,8 +223,10 @@ watch(
       part_name: it.part_name || "",
     };
     routeSteps.value = (it.processes || []).map((p) => newStep(p.process_name));
+    loadedRoute.value = routeSteps.value.map((s) => s.name);
     remark.value = "";
     error.value = "";
+    loadMachineOptions();
     loadProcesses();
     loadDetails(form.value.item_code);
   },
@@ -219,6 +277,7 @@ async function save() {
           ...fields,
           processes,
           operation_details: steps.map(changedDetails),
+          step_machines: machinesToSave(steps),
           change_remark: remark.value.trim(),
         }),
       }
@@ -305,6 +364,22 @@ async function save() {
                     @click="removeStep(i)" aria-label="Remove" />
           </div>
           <div v-if="step.open" class="pmv-edit-grid pmv-step-fields">
+            <div class="pmv-edit-field">
+              <label>Machine</label>
+              <Select v-model="step.machines.main" :options="machineOptions"
+                      optionLabel="label" optionValue="value" filter showClear
+                      placeholder="Select machine" :disabled="detailsLoading"
+                      @update:modelValue="step.machines.alternates =
+                        step.machines.alternates.filter((m) => m !== $event)" />
+            </div>
+            <div class="pmv-edit-field">
+              <label>Alternate Machines</label>
+              <MultiSelect v-model="step.machines.alternates"
+                           :options="machineOptions.filter((o) => o.value !== step.machines.main)"
+                           optionLabel="label" optionValue="value" filter
+                           display="chip" placeholder="Select alternates"
+                           :disabled="detailsLoading" />
+            </div>
             <div v-for="f in DETAIL_FIELDS" :key="f.key" class="pmv-edit-field">
               <label>{{ f.label }}</label>
               <InputText v-model="step.values[f.key]" :type="f.type"
@@ -336,11 +411,13 @@ async function save() {
 .pmv-edit-error { margin-bottom: 12px; }
 .pmv-edit-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px 16px;
 }
 .pmv-edit-wide { grid-column: 1 / -1; }
-.pmv-edit-field { display: flex; flex-direction: column; gap: 5px; }
+.pmv-edit-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.pmv-edit-field :deep(.p-multiselect) { width: 100%; min-width: 0; }
+.pmv-edit-field :deep(.p-multiselect-label) { flex-wrap: wrap; white-space: normal; }
 .pmv-edit-field label,
 .pmv-edit-section > label {
   font-size: 12px;

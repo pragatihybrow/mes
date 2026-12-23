@@ -68,12 +68,37 @@ function isShopStep(stepNo) {
     return !!(s && s.is_shop_process);
 }
 
+function machineLabel(id, name) {
+    return name && name !== id ? id + " - " + name : id;
+}
+
+function mainMachine(stepNo) {
+    const s = shopSteps.value[stepNo];
+    if (!s) return "";
+    const rows = s.machines || [];
+    const main = rows.find((m) => m.is_main);
+    if (main) return machineLabel(main.machine, main.machine_name);
+    return !rows.length && s.workstation
+        ? machineLabel(s.workstation, s.workstation_name)
+        : "";
+}
+
+function alternateMachines(stepNo) {
+    const s = shopSteps.value[stepNo];
+    return ((s && s.machines) || [])
+        .filter((m) => !m.is_main)
+        .map((m) => machineLabel(m.machine, m.machine_name))
+        .join(", ");
+}
+
 function stepDetails(stepNo) {
     const s = shopSteps.value[stepNo];
     if (!s) return [];
 
     const show = (value, unit = "") => (value ? value + unit : "-");
     return [
+        ["Machine", show(mainMachine(stepNo))],
+        ["Alternate Machines", show(alternateMachines(stepNo))],
         ["Operation Time", show(s.time_in_mins, " min")],
         ["Setup", show(s.setup_minutes, " min")],
         ["Cycle", show(s.cycle_seconds, " sec")],
@@ -299,6 +324,8 @@ async function onItemSaved(result) {
         selectedItem.value.item_code;
     if (code) {
         await loadItemDetail(code);
+        // The item code is unchanged, so the watcher will not reload these.
+        await loadShopTimes(code);
     }
     await loadStats();
     await loadTree({ reset: true });
@@ -2681,6 +2708,7 @@ onMounted(
                                         <summary class="pmv-detail-process">
                                             <span>{{ process.step_no }}</span>
                                             <strong>{{ process.process_name }}</strong>
+                                            <small>{{ mainMachine(process.step_no) }}</small>
                                             <i class="pi pi-chevron-down pmv-step-chevron"></i>
                                         </summary>
 

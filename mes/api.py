@@ -699,11 +699,16 @@ def bom_item_update(item_code, **kwargs):
 
     oee_job_card_no = str(kwargs.get("oee_job_card_no") or "").strip()
 
-    from mes.shop_master import clean_operation_details, save_operation_details
+    from mes.shop_master import (
+        clean_operation_details, clean_step_machines,
+        save_operation_details, save_route_machines)
 
     details = _as_list(kwargs.get("operation_details"))
     try:
         details = clean_operation_details(details)
+        step_machines = None
+        if kwargs.get("step_machines") is not None:
+            step_machines = clean_step_machines(_as_list(kwargs.get("step_machines")))
     except ValueError as exc:
         return _fail(str(exc))
 
@@ -736,10 +741,14 @@ def bom_item_update(item_code, **kwargs):
     # After the route sync, so the values land on the newest BOM version.
     if any(details):
         save_operation_details(item_code, details)
+    if step_machines is not None:
+        save_route_machines(item_code, step_machines)
 
     new_data = _item_snapshot(item_code)
     if any(details):
         new_data["operation_details"] = details
+    if step_machines is not None:
+        new_data["step_machines"] = step_machines
 
     # PM-66: one UPDATE_ITEM row on every save, whether or not the route changed.
     frappe.get_doc({

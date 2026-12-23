@@ -17,7 +17,7 @@ stays owned by the guarded writer in route_sync.py.
 
 import frappe
 
-from mes.bom_master import ROUTE_STEPS
+from mes.bom_master import ROUTE_STEPS, UNASSIGNED
 
 from mes.shop_masters import OPERATIONS, WORKSTATIONS
 
@@ -63,6 +63,8 @@ def step_times(item_code, **kwargs):
         return {"success": True, "item_code": item_code, "steps": [],
                 "message": "No Process Master route for this item."}
 
+    machine_names = dict(frappe.db.sql(
+        "select name, custom_machine_name from `tabWorkstation`"))
     machines = {}
     for m in frappe.db.sql(
             "select p.step_no, p.machine, p.is_main,"
@@ -79,6 +81,7 @@ def step_times(item_code, **kwargs):
             (item_code,), as_dict=True):
         machines.setdefault(int(m["step_no"]), []).append({
             "machine": m["machine"],
+            "machine_name": machine_names.get(m["machine"]) or "",
             "zone": m["zone"],
             "controller": m["controller"],
             "rate_per_hour": float(m["rate_per_hour"] or 0),
@@ -90,9 +93,9 @@ def step_times(item_code, **kwargs):
         })
 
     # Operation time lives on BOM Operation; the step name is that row's name.
-    operation_times = dict(frappe.db.sql(
-        "select name, time_in_mins from `tabBOM Operation` where name in %s",
-        (tuple(r["name"] for r in rows),)))
+    operations = {o.name: o for o in frappe.db.sql(
+        "select name, time_in_mins, workstation from `tabBOM Operation`"
+        " where name in %s", (tuple(r["name"] for r in rows),), as_dict=True)}
 
     shop = _shop_processes()
     steps = []
@@ -103,6 +106,7 @@ def step_times(item_code, **kwargs):
         # is reference only: it never becomes a master value by itself.
         step_machines = machines.get(int(r["step_no"]), [])
         observed_runs = sum(m["observed_runs"] for m in step_machines)
+        operation = operations.get(r["name"]) or frappe._dict()
         observed_cycle = 0
         if observed_runs:
             observed_cycle = int(round(
@@ -113,7 +117,11 @@ def step_times(item_code, **kwargs):
             "step_id": r["name"],
             "step_no": r["step_no"],
             "process_name": r["mes_process"],
-            "time_in_mins": float(operation_times.get(r["name"]) or 0),
+            "time_in_mins": float(operation.time_in_mins or 0),
+            # The BOM's own workstation, for steps with no machine rows yet.
+            "workstation": "" if operation.workstation in (None, UNASSIGNED)
+                           else operation.workstation,
+            "workstation_name": machine_names.get(operation.workstation) or "",
             "is_shop_process": bool(is_shop),
             "op_type": op_type,
             "cycle_seconds": int(r["cycle_seconds"] or 0),
@@ -325,6 +333,75 @@ def save_operation_details(item_code, cleaned):
     for name, values in zip(names, cleaned):
         if values:
             frappe.db.set_value("BOM Operation", name, values, update_modified=False)
+
+
+def clean_step_machines(entries):
+    """[{"main": "CNC 29", "alternates": [...]}] -> one machine list per step.
+
+    The main machine comes first. Raises ValueError so the caller can refuse
+    before anything is saved.
+    """
+    cleaned = []
+    for step_no, entry in enumerate(entries, 1):
+        entry = entry or {}
+        main = str(entry.get("main") or "").strip()
+        alternates = [str(a or "").strip() for a in entry.get("alternates") or []]
+        alternates = [a for a in alternates if a and a != main]
+        if alternates and not main:
+            raise ValueError("Step %d: choose a machine before adding alternates."
+                             % step_no)
+        machines = list(dict.fromkeys(([main] if main else []) + alternates))
+        for machine in machines:
+            if not frappe.db.exists("Workstation", machine):
+                raise ValueError("Step %d: %s is not in the machine master."
+                                 % (step_no, machine))
+        cleaned.append(machines)
+    return cleaned
+
+
+def save_route_machines(item_code, cleaned):
+    """Rewrite the item's machine rows to match the saved route.
+
+    Rows are keyed by step number, so they are rebuilt for every step. Cycle
+    overrides and measured values follow their (process, machine) pair. The
+    main machine also becomes the BOM operation's workstation. No commit here.
+    """
+    steps = frappe.db.sql(
+        "select name, step_no, mes_process from " + ST
+        + " where parent = %s order by step_no, name", (item_code,), as_dict=True)
+    if len(steps) != len(cleaned):
+        frappe.throw("Route and machines do not match. Reload and try again.")
+
+    keep = ("cycle_seconds", "observed_cycle_seconds", "observed_load_seconds",
+            "observed_runs", "first_run", "last_run")
+    history = {}
+    for row in frappe.db.sql(
+            "select process_name, machine, " + ", ".join(keep) + " from " + IPM
+            + " where item_code = %s order by step_no", (item_code,), as_dict=True):
+        history.setdefault((row.process_name, row.machine), []).append(row)
+
+    frappe.db.delete("MES Item Process Machine", {"item_code": item_code})
+
+    for step, machines in zip(steps, cleaned):
+        for position, machine in enumerate(machines):
+            previous = history.get((step.mes_process, machine))
+            values = previous.pop(0) if previous else {}
+            doc = {key: values.get(key) for key in keep}
+            doc.update({
+                "doctype": "MES Item Process Machine",
+                "item_code": item_code,
+                "step_no": step.step_no,
+                "process_name": step.mes_process,
+                "machine": machine,
+                "is_main": 1 if position == 0 else 0,
+            })
+            frappe.get_doc(doc).insert(ignore_permissions=True)
+        if machines:
+            frappe.db.set_value("BOM Operation", step.name, {
+                "workstation": machines[0],
+                "workstation_type": frappe.db.get_value(
+                    "Workstation", machines[0], "workstation_type"),
+            }, update_modified=False)
 
 
 def machine_list(**kwargs):
