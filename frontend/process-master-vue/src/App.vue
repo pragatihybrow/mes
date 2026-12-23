@@ -68,6 +68,26 @@ function isShopStep(stepNo) {
     return !!(s && s.is_shop_process);
 }
 
+function stepDetails(stepNo) {
+    const s = shopSteps.value[stepNo];
+    if (!s) return "";
+
+    const parts = [];
+    const add = (label, value, unit = "") => {
+        if (value) parts.push(label + " " + value + unit);
+    };
+    add("Cycle", s.cycle_seconds, "s");
+    add("Load/unload", s.load_unload_seconds, "s");
+    add("Setup", s.setup_minutes, " min");
+    add("Inspect every", s.inspection_every_pcs, " pcs");
+    add("Inspect every", s.inspection_every_min, " min");
+    add("Tool change every", s.tool_change_every_pcs, " pcs");
+    add("Tool change every", s.tool_change_every_min, " min");
+    add("Fixture", s.fixture);
+    add("Plan with", s.plan_with);
+    return parts.join(" · ");
+}
+
 function shopSummary(stepNo) {
     const s = shopSteps.value[stepNo];
     if (!s) return "not set";
@@ -2664,6 +2684,13 @@ onMounted(
                                     </div>
 
                                     <div
+                                        v-if="stepDetails(process.step_no)"
+                                        class="pmv-step-details"
+                                    >
+                                        {{ stepDetails(process.step_no) }}
+                                    </div>
+
+                                    <div
                                         v-if="isShopStep(process.step_no)"
                                         class="pmv-shop-bar"
                                     >
@@ -2822,6 +2849,34 @@ onMounted(
                                 No process routing configured.
                             </div>
 
+                        </section>
+
+
+                        <!-- MATERIALS -->
+
+                        <section
+                            v-if="selectedItem.materials?.length"
+                            class="pmv-detail-section"
+                        >
+                            <div class="pmv-detail-section-head">
+                                <strong>
+                                    <i class="pi pi-box"></i>
+                                    Materials
+                                </strong>
+                                <span>{{ selectedItem.materials.length }} items</span>
+                            </div>
+
+                            <div
+                                v-for="(material, index) in selectedItem.materials"
+                                :key="index + ':' + material.child_code"
+                                class="pmv-material"
+                            >
+                                <strong>{{ material.child_code }}</strong>
+                                <span>{{ material.quantity }} {{ material.uom }}</span>
+                                <small v-if="material.alternates.length">
+                                    Alternate: {{ material.alternates.join(", ") }}
+                                </small>
+                            </div>
                         </section>
 
 
@@ -3094,6 +3149,9 @@ onMounted(
    .pmv-page so the dark theme works. Type matches the detail column. */
 
 .pmv-detail-process-wrap { display: block; min-width: 0; }
+.pmv-step-details { padding: 4px 10px; font-size: 12px; opacity: 0.75; }
+.pmv-material { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; font-size: 13px; }
+.pmv-material small { flex-basis: 100%; }
 
 .pmv-shop-bar {
     box-sizing: border-box;

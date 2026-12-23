@@ -206,7 +206,23 @@ def bom_item(item_code, **kwargs):
         (item_code,),
         as_dict=True,
     )
+    item["materials"] = _materials_with_alternates(item_code)
     return {"success": True, "item": item}
+
+
+def _materials_with_alternates(item_code):
+    """Rows of the default BOM, each with its ERPNext Item Alternative codes."""
+    rows = frappe.db.sql(
+        "select child_code, quantity, uom from " + BL +
+        " where parent_code = %s order by sr_no", (item_code,), as_dict=True)
+    for row in rows:
+        row["alternates"] = [r[0] for r in frappe.db.sql(
+            "select alternative_item_code from `tabItem Alternative`"
+            " where item_code = %s"
+            " union select item_code from `tabItem Alternative`"
+            " where alternative_item_code = %s and two_way = 1",
+            (row["child_code"], row["child_code"]))]
+    return rows
 
 
 # --------------------------------------------------------------------------
