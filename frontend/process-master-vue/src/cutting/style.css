@@ -1,0 +1,180 @@
+.cutv-page {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 4px 2px 24px;
+    font-size: 12px;
+    color: #111827;
+}
+
+.cutv-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.cutv-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cutv-title { font-size: 14px; font-weight: 700; }
+.cutv-sel { font-size: 12px; color: #047857; font-weight: 600; }
+
+.cutv-filter {
+    padding: 5px 8px;
+    font-size: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    background: #fff;
+    color: #111827;
+    font-family: inherit;
+    max-width: 280px;
+}
+
+.cutv-check {
+    font-size: 11px;
+    color: #6b7280;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.cutv-qty {
+    width: 64px;
+    padding: 3px 6px;
+    font-size: 12px;
+    text-align: right;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-family: inherit;
+}
+
+.cutv-qty::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cutv-qty { -moz-appearance: textfield; }
+
+.cutv-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+}
+
+.cutv-or { font-size: 12px; color: #6b7280; }
+
+.cutv-btn {
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    background: #fff;
+    color: #111827;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cutv-btn:hover:not(:disabled) { background: #f3f4f6; }
+.cutv-btn:disabled { opacity: .5; cursor: not-allowed; }
+.cutv-btn.primary { background: #047857; border-color: #047857; color: #fff; }
+.cutv-btn.primary:hover:not(:disabled) { background: #065f46; }
+.cutv-btn.small { padding: 3px 9px; font-size: 11px; }
+
+.cutv-tabs {
+    display: flex;
+    gap: 2px;
+    padding: 8px 14px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.cutv-tab {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #6b7280;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.cutv-tab.on { color: #047857; border-bottom-color: #047857; }
+
+.cutv-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    font-size: 10px;
+    border-radius: 9px;
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.cutv-tab.on .cutv-badge { background: #d1fae5; color: #065f46; }
+
+.cutv-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 9px;
+    border-radius: 10px;
+}
+
+.cutv-pill.open { background: #fef3c7; color: #92400e; }
+.cutv-pill.printed { background: #d1fae5; color: #065f46; }
+.cutv-pill.cancelled { background: #f3f4f6; color: #6b7280; }
+
+.cutv-muted { color: #9ca3af; }
+.cutv-done { opacity: .55; }
+
+.cutv-msg {
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.cutv-msg.ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.cutv-msg.err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+html.jms-dark-theme .cutv-page { color: #e5e7eb; }
+html.jms-dark-theme .cutv-card { background: #1f2430; border-color: #333a48; }
+html.jms-dark-theme .cutv-head,
+html.jms-dark-theme .cutv-foot,
+html.jms-dark-theme .cutv-tabs { border-color: #333a48; }
+html.jms-dark-theme .cutv-foot { background: #232936; }
+html.jms-dark-theme .cutv-filter,
+html.jms-dark-theme .cutv-qty,
+html.jms-dark-theme .cutv-btn {
+    background: #262c3a;
+    border-color: #3a4255;
+    color: #e5e7eb;
+}
+html.jms-dark-theme .cutv-btn.primary {
+    background: #047857;
+    border-color: #047857;
+    color: #fff;
+}
+html.jms-dark-theme .cutv-badge { background: #2b3240; color: #9aa4b2; }
+
+.cutv-src {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+.cutv-src.wo { background: #dbeafe; color: #1e40af; }
+.cutv-src.up { background: #f3f4f6; color: #4b5563; }
+
+html.jms-dark-theme .cutv-src.wo { background: #1e3a5f; color: #bfdbfe; }
+html.jms-dark-theme .cutv-src.up { background: #2b3240; color: #9aa4b2; }

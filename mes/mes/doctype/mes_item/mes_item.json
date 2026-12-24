@@ -14,7 +14,9 @@
   "make_default",
   "material",
   "size",
-  "part_name"
+  "part_name",
+  "cut_size",
+  "material_source"
  ],
  "fields": [
   {
@@ -58,13 +60,27 @@
    "fieldname": "part_name",
    "fieldtype": "Data",
    "label": "Part Name"
+  },
+  {
+   "description": "Bar length to cut per piece, from the job card history. Blank until someone sets it.",
+   "fieldname": "cut_size",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Cut Size"
+  },
+  {
+   "description": "Which job card the material and cut size came from.",
+   "fieldname": "material_source",
+   "fieldtype": "Data",
+   "label": "Material Source",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-14 15:44:11.316945",
+ "modified": "2026-12-22 12:57:06.525829",
  "modified_by": "Administrator",
  "module": "MES",
  "name": "MES Item",

@@ -290,6 +290,7 @@ add_to_apps_screen = [
 ]
 
 website_route_rules = [
+    {"from_route": "/mes-app/cutting-plan", "to_route": "jms_cutting"},
     {"from_route": "/mes-app/job-card", "to_route": "jms_wo"},
     {"from_route": "/mes-app", "to_route": "mes_app"},
     {"from_route": "/mes-app/process-master", "to_route": "jms_page2_vue"},

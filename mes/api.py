@@ -1008,6 +1008,12 @@ def _shop_save_step_times(item_code, **kwargs):
 
 
 ROUTES = [
+    (r"/api/cutting/job_cards", ("GET",), lambda *x, **k: _cut_job_cards(*x, **k)),
+    (r"/api/cutting/batches", ("GET",), lambda *x, **k: _cut_batches(*x, **k)),
+    (r"/api/cutting/batch", ("POST",), lambda *x, **k: _cut_create(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)/add", ("POST",), lambda *x, **k: _cut_add(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)/print", ("POST",), lambda *x, **k: _cut_printed(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)", ("GET",), lambda *x, **k: _cut_detail(*x, **k)),
     (r"/api/wo/list", ("GET",), lambda *x, **k: _wo_list(*x, **k)),
     (r"/api/wo/detail/(.+)", ("GET",), lambda *x, **k: _wo_detail(*x, **k)),
     (r"/api/bom/stats", ("GET",), bom_stats),
@@ -1052,3 +1058,39 @@ def _wo_detail(name, **kwargs):
     from mes.work_order_view import wo_detail
 
     return wo_detail(name, **kwargs)
+
+
+def _cut_job_cards(**kwargs):
+    from mes.cutting_plan import job_cards
+
+    return job_cards(**kwargs)
+
+
+def _cut_batches(**kwargs):
+    from mes.cutting_plan import batches
+
+    return batches(**kwargs)
+
+
+def _cut_create(**kwargs):
+    from mes.cutting_plan import create_batch
+
+    return create_batch(**kwargs)
+
+
+def _cut_add(name, **kwargs):
+    from mes.cutting_plan import add_to_batch
+
+    return add_to_batch(name, **kwargs)
+
+
+def _cut_detail(name, **kwargs):
+    from mes.cutting_plan import batch_detail
+
+    return batch_detail(name, **kwargs)
+
+
+def _cut_printed(name, **kwargs):
+    from mes.cutting_plan import mark_printed
+
+    return mark_printed(name, **kwargs)

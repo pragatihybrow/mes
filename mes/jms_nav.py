@@ -11,6 +11,7 @@ HOME_ROUTE = "/mes-app/process-master"
 
 # key -> (label, fa icon, route under /mes-app)
 PAGES = {
+    "cutting_plan": ("Cutting Plan", "fa-scissors", "/mes-app/cutting-plan"),
     "wo_view": ("Job Card", "fa-id-card-o", "/mes-app/job-card"),
     "page5": ("Data View", "fa-table", "/mes-app/data-view"),
     "page1": ("PPC", "fa-clipboard", "/mes-app/ppc"),
