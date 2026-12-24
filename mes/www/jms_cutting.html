@@ -1,0 +1,17 @@
+{% extends "templates/jms_base.html" %}
+
+{% block title %}Cutting Plan | NMTG{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet"
+      href="/assets/mes/jms/vue/cutting/cutting.css?v={{ asset_version }}" />
+{% endblock %}
+
+{% block content %}
+<div id="cutting-vue" data-original-url="/mes-app/cutting-plan"></div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script type="module"
+        src="/assets/mes/jms/vue/cutting/cutting.js?v={{ asset_version }}"></script>
+{% endblock %}

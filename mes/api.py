@@ -950,6 +950,24 @@ def _review_compare(**kwargs):
 # route table: (pattern, allowed methods, handler)
 # --------------------------------------------------------------------------
 
+def _shop_tool_list(**kwargs):
+    from mes.shop_master import tool_list
+
+    return tool_list(**kwargs)
+
+
+def _shop_create_tool(**kwargs):
+    from mes.shop_master import create_tool
+
+    return create_tool(**kwargs)
+
+
+def _shop_save_step_tools(item_code, **kwargs):
+    from mes.shop_master import save_step_tools
+
+    return save_step_tools(item_code, **kwargs)
+
+
 def _shop_machine_list(**kwargs):
     from mes.shop_master import machine_list
 
@@ -975,6 +993,14 @@ def _shop_save_step_times(item_code, **kwargs):
 
 
 ROUTES = [
+    (r"/api/cutting/job_cards", ("GET",), lambda *x, **k: _cut_job_cards(*x, **k)),
+    (r"/api/cutting/batches", ("GET",), lambda *x, **k: _cut_batches(*x, **k)),
+    (r"/api/cutting/batch", ("POST",), lambda *x, **k: _cut_create(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)/add", ("POST",), lambda *x, **k: _cut_add(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)/print", ("POST",), lambda *x, **k: _cut_printed(*x, **k)),
+    (r"/api/cutting/batch/([^/]+)", ("GET",), lambda *x, **k: _cut_detail(*x, **k)),
+    (r"/api/wo/list", ("GET",), lambda *x, **k: _wo_list(*x, **k)),
+    (r"/api/wo/detail/(.+)", ("GET",), lambda *x, **k: _wo_detail(*x, **k)),
     (r"/api/bom/stats", ("GET",), bom_stats),
     (r"/api/bom/processes", ("GET",), bom_processes),
     (r"/api/bom/bom_tree_nested", ("GET",), bom_tree_nested),
@@ -996,9 +1022,60 @@ ROUTES = [
     (r"/api/shop/step_times/([^/]+)", ("POST",), _shop_save_step_times),
     (r"/api/shop/machines", ("GET",), _shop_machine_list),
     (r"/api/shop/step_machines/([^/]+)", ("POST",), _shop_save_step_machines),
+    (r"/api/shop/tools", ("GET",), _shop_tool_list),
+    (r"/api/shop/tool", ("POST",), _shop_create_tool),
+    (r"/api/shop/step_tools/([^/]+)", ("POST",), _shop_save_step_tools),
     (r"/api/job_card/review/batch/([^/]+)", ("GET",), _review_batch),
     (r"/api/job_card/review/recheck/([^/]+)", ("POST",), _review_recheck),
     (r"/api/job_card/review/create_process_master/([^/]+)", ("POST",), _review_create_process_master),
     (r"/api/job_card/review/update_process_master/([^/]+)", ("POST",), _review_update_process_master),
     (r"/api/job_card/review/update/([^/]+)", ("POST",), _review_update),
 ]
+
+
+def _wo_list(**kwargs):
+    from mes.work_order_view import wo_list
+
+    return wo_list(**kwargs)
+
+
+def _wo_detail(name, **kwargs):
+    from mes.work_order_view import wo_detail
+
+    return wo_detail(name, **kwargs)
+
+
+def _cut_job_cards(**kwargs):
+    from mes.cutting_plan import job_cards
+
+    return job_cards(**kwargs)
+
+
+def _cut_batches(**kwargs):
+    from mes.cutting_plan import batches
+
+    return batches(**kwargs)
+
+
+def _cut_create(**kwargs):
+    from mes.cutting_plan import create_batch
+
+    return create_batch(**kwargs)
+
+
+def _cut_add(name, **kwargs):
+    from mes.cutting_plan import add_to_batch
+
+    return add_to_batch(name, **kwargs)
+
+
+def _cut_detail(name, **kwargs):
+    from mes.cutting_plan import batch_detail
+
+    return batch_detail(name, **kwargs)
+
+
+def _cut_printed(name, **kwargs):
+    from mes.cutting_plan import mark_printed
+
+    return mark_printed(name, **kwargs)

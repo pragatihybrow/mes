@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-22 12:01:14.890773",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "job_card_no",
+  "item_code",
+  "part",
+  "material",
+  "cut_size",
+  "qty",
+  "source_row"
+ ],
+ "fields": [
+  {
+   "fieldname": "job_card_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Job Card",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Item Code"
+  },
+  {
+   "fieldname": "part",
+   "fieldtype": "Data",
+   "label": "Part"
+  },
+  {
+   "fieldname": "material",
+   "fieldtype": "Data",
+   "label": "Material"
+  },
+  {
+   "fieldname": "cut_size",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Cut Size"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty Given"
+  },
+  {
+   "description": "The MES Job Card Item row this line was cut from.",
+   "fieldname": "source_row",
+   "fieldtype": "Data",
+   "label": "Source Row"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-22 12:04:32.025788",
+ "modified_by": "Administrator",
+ "module": "MES",
+ "name": "MES Cutting Batch Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

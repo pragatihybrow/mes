@@ -149,6 +149,14 @@ def run(apply=0, min_runs=1, reset=0):
             continue
         grouped.setdefault((u["item_code"], process_name), []).append(u)
 
+    locked = {(r["item_code"], int(r["step_no"])) for r in frappe.db.sql(
+        "select distinct item_code, step_no"
+        " from `tabMES Item Process Machine`"
+        " where coalesce(set_by_user, 0) = 1", as_dict=True)}
+    if locked:
+        print("  steps curated by a person         : %d" % len(locked))
+
+    locked_skipped = 0
     rows_planned = 0
     rows_written = 0
     overrides = 0
@@ -180,6 +188,9 @@ def run(apply=0, min_runs=1, reset=0):
                                   int(uses[1]["cycle_sec"] or 0)))
 
         for step in steps:
+            if (item_code, int(step["step_no"])) in locked:
+                locked_skipped += 1
+                continue
             standard = int(step["cycle_seconds"] or 0)
 
             for index, u in enumerate(uses):
@@ -243,6 +254,7 @@ def run(apply=0, min_runs=1, reset=0):
     print("  steps with more than one machine  : %d" % multi)
     print("  machine-specific cycle overrides  : %d" % overrides)
     print("  no matching route step            : %d" % no_step)
+    print("  left alone, curated by a person   : %d" % locked_skipped)
     print()
     print("  Workstation rows              : %d" % frappe.db.count("Workstation"))
     print("  MES Item Process Machine rows : %d"
@@ -289,7 +301,8 @@ def fix_mains():
     """
     groups = frappe.db.sql(
         "select item_code, step_no from `tabMES Item Process Machine`"
-        " group by item_code, step_no", as_dict=True)
+        " group by item_code, step_no"
+        " having max(coalesce(set_by_user, 0)) = 0", as_dict=True)
 
     changed = 0
     for g in groups:

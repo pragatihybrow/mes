@@ -19,7 +19,9 @@
   "inspection_every_min",
   "tool_change_every_pcs",
   "tool_change_every_min",
-  "fixture"
+  "fixture",
+  "times_set_by_user",
+  "setup_set_by_user"
  ],
  "fields": [
   {
@@ -102,6 +104,20 @@
    "fieldname": "fixture",
    "fieldtype": "Data",
    "label": "Fixture"
+  },
+  {
+   "default": "0",
+   "description": "Cycle and load were set by a person. Imports will not overwrite them.",
+   "fieldname": "times_set_by_user",
+   "fieldtype": "Check",
+   "label": "Times Set By User"
+  },
+  {
+   "default": "0",
+   "description": "Setup minutes were set by a person. Imports will not overwrite them.",
+   "fieldname": "setup_set_by_user",
+   "fieldtype": "Check",
+   "label": "Setup Set By User"
   }
  ],
  "grid_page_length": 50,
@@ -109,7 +125,7 @@
  "istable": 1,
  "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-22 13:00:00.000000",
+ "modified": "2026-12-21 13:51:53.975092",
  "modified_by": "Administrator",
  "module": "MES",
  "name": "MES Item Process Route Step",

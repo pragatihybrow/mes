@@ -1,0 +1,252 @@
+{% extends "templates/jms_base.html" %}
+
+{% block title %}Job Card | NMTG{% endblock %}
+
+{% block extra_head %}
+<style>
+.wov-wrap { padding: 4px 2px 24px; }
+.wov-bar {
+    display: flex; align-items: center; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 12px;
+}
+.wov-bar label { font-size: 11px; font-weight: 600; color: #6b7280; }
+.wov-bar select {
+    min-width: 340px; padding: 6px 8px; font-size: 12px;
+    border: 1px solid #d1d5db; border-radius: 5px; background: #fff;
+    color: #111827; font-family: inherit;
+}
+.wov-bar button {
+    padding: 6px 14px; font-size: 12px; font-weight: 600;
+    border: 1px solid #d1d5db; border-radius: 5px;
+    background: #fff; color: #111827; cursor: pointer;
+}
+.wov-bar button:hover { background: #f3f4f6; }
+.wov-card {
+    background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 12px;
+}
+.wov-head { display: flex; align-items: baseline; gap: 10px;
+    flex-wrap: wrap; margin-bottom: 10px; }
+.wov-no { font-size: 15px; font-weight: 700; color: #111827; }
+.wov-pill {
+    font-size: 11px; font-weight: 600; padding: 2px 9px;
+    border-radius: 10px; background: #f3f4f6; color: #4b5563;
+}
+.wov-src { font-size: 11px; color: #9ca3af; }
+.wov-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+}
+.wov-k { font-size: 10px; font-weight: 600; color: #9ca3af;
+    text-transform: uppercase; letter-spacing: .02em; }
+.wov-v { font-size: 13px; font-weight: 600; color: #111827; }
+.wov-tablewrap {
+    background: #fff; border: 1px solid #e5e7eb;
+    border-radius: 8px; overflow: hidden;
+}
+table.wov { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.wov th {
+    text-align: left; padding: 8px 10px; font-weight: 600;
+    color: #4b5563; background: #f9fafb; white-space: nowrap;
+}
+table.wov td { padding: 7px 10px; border-top: 1px solid #f1f3f5;
+    color: #111827; vertical-align: top; }
+table.wov tr.is-shop td { background: #fafafa; }
+table.wov tr.is-shop td.wov-proc { font-weight: 600; }
+.wov-r { text-align: right; }
+.wov-c { text-align: center; }
+.wov-muted { color: #9ca3af; }
+.wov-missing { color: #b91c1c; font-weight: 600; }
+.wov-model { color: #9ca3af; font-weight: 400; }
+.wov-alt { color: #6b7280; }
+.wov-note { font-size: 11px; color: #9ca3af; padding: 8px 2px; }
+.wov-warn {
+    font-size: 12px; color: #92400e; background: #fffbeb;
+    border: 1px solid #fde68a; border-radius: 6px;
+    padding: 8px 10px; margin-bottom: 12px;
+}
+.wov-empty { font-size: 12px; color: #6b7280; padding: 18px 4px; }
+html.jms-dark-theme .wov-card,
+html.jms-dark-theme .wov-tablewrap { background: #1f2430; border-color: #333a48; }
+html.jms-dark-theme .wov-no,
+html.jms-dark-theme .wov-v,
+html.jms-dark-theme table.wov td { color: #e5e7eb; }
+html.jms-dark-theme table.wov th { background: #262c3a; color: #9aa4b2; }
+html.jms-dark-theme table.wov td { border-top-color: #2b3240; }
+html.jms-dark-theme table.wov tr.is-shop td { background: #232936; }
+html.jms-dark-theme .wov-bar select,
+html.jms-dark-theme .wov-bar button {
+    background: #262c3a; border-color: #3a4255; color: #e5e7eb;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wov-wrap">
+  <div class="wov-bar">
+    <label for="wov-pick">Job card</label>
+    <select id="wov-pick"><option value="">Loading...</option></select>
+    <button type="button" id="wov-reload">Refresh</button>
+  </div>
+  <div id="wov-body"><div class="wov-empty">Pick a job card above.</div></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var pick = document.getElementById("wov-pick");
+    var body = document.getElementById("wov-body");
+
+    function esc(v) {
+        return String(v === null || v === undefined ? "" : v)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function secs(n) {
+        n = Number(n) || 0;
+        if (!n) return null;
+        var m = Math.floor(n / 60), s = n % 60;
+        if (m && s) return m + "m " + s + "s";
+        if (m) return m + "m";
+        return s + "s";
+    }
+
+    function machineCell(list) {
+        if (!list || !list.length) return '<span class="wov-muted">-</span>';
+        var main = list[0];
+        var out = esc(main.machine);
+        if (main.machine_name) {
+            out += ' <span class="wov-model">' + esc(main.machine_name)
+                + "</span>";
+        }
+        if (list.length > 1) {
+            out += ' <span class="wov-alt">+' + (list.length - 1)
+                + " alt</span>";
+        }
+        return out;
+    }
+
+    function render(d) {
+        var w = d.work_order, t = d.totals;
+        var h = "";
+
+        if (t.without_times) {
+            h += '<div class="wov-warn">' + t.without_times + " of "
+                + t.processes + " processes have no cycle time."
+                + " Any plan built on this job card will be short by"
+                + " however long those operations really take.</div>";
+        }
+
+        h += '<div class="wov-card"><div class="wov-head">'
+            + '<span class="wov-no">' + esc(w.name) + "</span>"
+            + '<span class="wov-pill">' + esc(w.status) + "</span>"
+            + '<span class="wov-src">from ERPNext</span></div>'
+            + '<div class="wov-grid">'
+            + kv("Item", esc(w.item_code))
+            + kv("Quantity", w.qty)
+            + kv("Produced", w.produced_qty)
+            + kv("Processes", t.processes)
+            + kv("Planned setup", t.setup_minutes + " min")
+            + kv("Planned run", t.run_minutes + " min")
+            + "</div></div>";
+
+        h += '<div class="wov-tablewrap"><table class="wov"><thead><tr>'
+            + "<th>#</th><th>Process</th><th>Machine</th>"
+            + '<th class="wov-r">Setup</th><th class="wov-r">Cycle</th>'
+            + '<th class="wov-r">Load</th><th class="wov-c">Tools</th>'
+            + '<th class="wov-r">Qty</th><th>Status</th>'
+            + "</tr></thead><tbody>";
+
+        (d.rows || []).forEach(function (r) {
+            var shop = r.has_times || (r.machines && r.machines.length);
+            var cyc = secs(r.cycle_seconds);
+            var load = secs(r.load_unload_seconds);
+            h += '<tr class="' + (shop ? "is-shop" : "") + '">'
+                + "<td>" + r.no + "</td>"
+                + '<td class="wov-proc">' + esc(r.process) + "</td>"
+                + "<td>" + machineCell(r.machines) + "</td>"
+                + '<td class="wov-r">'
+                + (r.setup_minutes
+                    ? r.setup_minutes + " min"
+                    : '<span class="wov-missing">not set</span>') + "</td>"
+                + '<td class="wov-r">'
+                + (cyc || '<span class="wov-missing">not set</span>') + "</td>"
+                + '<td class="wov-r">'
+                + (load || '<span class="wov-muted">-</span>') + "</td>"
+                + '<td class="wov-c">'
+                + (r.tool_count || '<span class="wov-muted">-</span>')
+                + "</td>"
+                + '<td class="wov-r">' + r.completed_qty + " / "
+                + r.for_quantity + "</td>"
+                + "<td>" + esc(r.status) + "</td></tr>";
+        });
+
+        h += "</tbody></table></div>";
+        h += '<div class="wov-note">Shaded rows are the CNC and VMC'
+            + " operations, the ones MES holds times for."
+            + " Each row is one ERPNext Job Card.</div>";
+        body.innerHTML = h;
+    }
+
+    function kv(k, v) {
+        return '<div><div class="wov-k">' + k + "</div>"
+            + '<div class="wov-v">' + v + "</div></div>";
+    }
+
+    function load(name) {
+        if (!name) {
+            body.innerHTML = '<div class="wov-empty">'
+                + "Pick a job card above.</div>";
+            return;
+        }
+        body.innerHTML = '<div class="wov-empty">Loading...</div>';
+        fetch("/api/wo/detail/" + encodeURIComponent(name))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d || !d.success) {
+                    body.innerHTML = '<div class="wov-empty">'
+                        + esc((d && d.error) || "Could not load it.")
+                        + "</div>";
+                    return;
+                }
+                render(d);
+            })
+            .catch(function (e) {
+                body.innerHTML = '<div class="wov-empty">Failed: '
+                    + esc(e.message) + "</div>";
+            });
+    }
+
+    function loadList() {
+        fetch("/api/wo/list")
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                var list = (d && d.work_orders) || [];
+                if (!list.length) {
+                    pick.innerHTML = "<option value=''>"
+                        + "No work orders in ERPNext yet</option>";
+                    return;
+                }
+                pick.innerHTML = "<option value=''>Select...</option>"
+                    + list.map(function (w) {
+                        return '<option value="' + esc(w.name) + '">'
+                            + esc(w.label) + "</option>";
+                    }).join("");
+                pick.value = list[0].name;
+                load(list[0].name);
+            })
+            .catch(function () {
+                pick.innerHTML = "<option value=''>"
+                    + "Could not reach the server</option>";
+            });
+    }
+
+    pick.addEventListener("change", function () { load(pick.value); });
+    document.getElementById("wov-reload")
+        .addEventListener("click", function () { load(pick.value); });
+    loadList();
+})();
+</script>
+{% endblock %}

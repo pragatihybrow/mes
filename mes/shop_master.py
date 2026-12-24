@@ -9,6 +9,9 @@ Endpoints:
   POST /api/shop/step_times/<item_code>     save times on one or more steps
   POST /api/shop/step_machines/<item_code>  save the machines for one step
   GET  /api/shop/machines                   the machine master, for the picker
+  GET  /api/shop/tools                      the tool master, for the picker
+  POST /api/shop/tool                       add a tool to the master
+  POST /api/shop/step_tools/<item_code>     save the tool lines for one step
 
 Safety: the save path writes cycle_seconds and load_unload_seconds and
 nothing else. It never adds, removes or reorders a step. The route itself
@@ -26,6 +29,8 @@ RT = "`tabMES Item Process Route`"
 ST = ROUTE_STEPS
 MC = WORKSTATIONS
 IPM = "`tabMES Item Process Machine`"
+TL = "`tabMES Tool`"
+IPT = "`tabMES Item Process Tool`"
 
 MAX_SECONDS = 24 * 60 * 60   # a per-piece time beyond a day is a typo
 
@@ -71,6 +76,7 @@ def step_times(item_code, **kwargs):
             " coalesce(p.cycle_seconds, 0) as cycle_seconds,"
             " coalesce(p.observed_cycle_seconds, 0) as observed_cycle_seconds,"
             " coalesce(p.observed_runs, 0) as observed_runs, p.first_run,"
+            " coalesce(mc.machine_name, '') as machine_name,"
             " coalesce(mc.zone, '') as zone,"
             " coalesce(mc.controller, '') as controller,"
             " coalesce(mc.rate_per_hour, 0) as rate_per_hour"
@@ -92,10 +98,26 @@ def step_times(item_code, **kwargs):
             "first_run": str(m["first_run"]) if m["first_run"] else "",
         })
 
-    # Operation time lives on BOM Operation; the step name is that row's name.
-    operations = {o.name: o for o in frappe.db.sql(
-        "select name, time_in_mins, workstation from `tabBOM Operation`"
-        " where name in %s", (tuple(r["name"] for r in rows),), as_dict=True)}
+    tools = {}
+    for t in frappe.db.sql(
+            "select p.step_no, p.line_no, p.tool,"
+            " coalesce(p.qty_per_piece, 0) as qty_per_piece,"
+            " coalesce(p.uom, '') as uom,"
+            " coalesce(mt.tool_name, p.tool) as tool_name,"
+            " coalesce(mt.life_unit, '') as life_unit"
+            " from " + IPT + " p left join " + TL + " mt on mt.name = p.tool"
+            " where p.item_code = %s order by p.step_no, p.line_no, p.tool",
+            (item_code,), as_dict=True):
+        step_lines = tools.setdefault(int(t["step_no"]), {})
+        line = step_lines.setdefault(int(t["line_no"]), {
+            "line_no": int(t["line_no"]),
+            "qty_per_piece": float(t["qty_per_piece"] or 0),
+            "uom": t["uom"],
+            "tools": [],
+        })
+        line["tools"].append({"tool": t["tool"],
+                              "tool_name": t["tool_name"],
+                              "life_unit": t["life_unit"]})
 
     shop = _shop_processes()
     steps = []
@@ -134,6 +156,8 @@ def step_times(item_code, **kwargs):
             "tool_change_every_min": int(r["tool_change_every_min"] or 0),
             "fixture": r["fixture"] or "",
             "machines": step_machines,
+            "tool_lines": sorted(tools.get(int(r["step_no"]), {}).values(),
+                                 key=lambda l: l["line_no"]),
             "observed_cycle_seconds": observed_cycle,
             "observed_runs": observed_runs,
         })
@@ -259,11 +283,23 @@ def save_step_times(item_code, **kwargs):
     for name, _step_no, cycle, load, extra in updates:
         payload = {"cycle_seconds": cycle, "load_unload_seconds": load}
         payload.update(extra)
-        values = {"custom_" + k: v for k, v in payload.items()}
-        if cycle or load:
-            # ERPNext schedules and costs from time_in_mins.
-            values["time_in_mins"] = (cycle + load) / 60.0
-        frappe.db.set_value("BOM Operation", name, values, update_modified=False)
+
+        # Flag only what actually changed. Correcting a cycle time
+        # must not also freeze the setup minutes against imports.
+        before = frappe.db.get_value(
+            "MES Item Process Route Step", name,
+            ["cycle_seconds", "load_unload_seconds", "setup_minutes"],
+            as_dict=True) or {}
+        if (int(before.get("cycle_seconds") or 0) != cycle
+                or int(before.get("load_unload_seconds") or 0) != load):
+            payload["times_set_by_user"] = 1
+        if "setup_minutes" in extra and (
+                int(before.get("setup_minutes") or 0)
+                != int(extra["setup_minutes"])):
+            payload["setup_set_by_user"] = 1
+
+        frappe.db.set_value("MES Item Process Route Step", name, payload,
+                            update_modified=False)
 
     frappe.db.commit()
 
@@ -511,6 +547,7 @@ def save_step_machines(item_code, **kwargs):
                                 existing[c["machine"]], {
                                     "cycle_seconds": c["cycle_seconds"],
                                     "is_main": 1 if c["is_main"] else 0,
+                                    "set_by_user": 1,
                                 }, update_modified=False)
         else:
             frappe.get_doc({
@@ -521,6 +558,7 @@ def save_step_machines(item_code, **kwargs):
                 "machine": c["machine"],
                 "is_main": 1 if c["is_main"] else 0,
                 "cycle_seconds": c["cycle_seconds"],
+                "set_by_user": 1,
             }).insert(ignore_permissions=True)
 
     for machine, row_name in existing.items():
@@ -534,6 +572,193 @@ def save_step_machines(item_code, **kwargs):
             "machines": cleaned, "count": len(cleaned),
             "message": "%d machine%s saved." % (len(cleaned),
                                                 "" if len(cleaned) == 1 else "s")}
+
+
+def tool_list(**kwargs):
+    """GET /api/shop/tools. The tool master, for the picker."""
+    rows = frappe.db.sql(
+        "select tool_code, tool_name, coalesce(uid_prefix, '') as uid_prefix,"
+        " coalesce(uom, '') as uom,"
+        " coalesce(life_unit, '') as life_unit"
+        " from " + TL + " where coalesce(is_active, 1) = 1"
+        " order by tool_code", as_dict=True)
+    for r in rows:
+        r["label"] = r["tool_code"] + " - " + (r["tool_name"] or "")
+    return {"success": True, "tools": rows, "count": len(rows)}
+
+
+def create_tool(**kwargs):
+    """POST /api/shop/tool
+
+    Body: {"tool_name": "DRILL 9 mm", "uid_prefix": "CD"}
+
+    Adds a tool typed in on a route step to the master, so it is there the
+    next time. The code is generated from the prefix.
+    """
+    name = (kwargs.get("tool_name") or "").strip()
+    prefix = (kwargs.get("uid_prefix") or "").strip().upper() or "TL"
+
+    if not name:
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False, "error": "A tool name is required."}
+
+    existing = frappe.db.sql(
+        "select tool_code, tool_name from " + TL + " where tool_name = %s"
+        " limit 1", (name,), as_dict=True)
+    if existing:
+        return {"success": True, "created": False,
+                "tool": existing[0]["tool_code"],
+                "tool_name": existing[0]["tool_name"],
+                "message": "That tool is already in the master."}
+
+    last = frappe.db.sql(
+        "select tool_code from " + TL + " where tool_code like %s"
+        " order by tool_code desc limit 1", (prefix + "-%",), as_dict=True)
+    seq = 1
+    if last:
+        tail = last[0]["tool_code"].rsplit("-", 1)[-1]
+        if tail.isdigit():
+            seq = int(tail) + 1
+    code = "%s-%04d" % (prefix, seq)
+
+    frappe.get_doc({
+        "doctype": "MES Tool",
+        "tool_code": code,
+        "tool_name": name,
+        "uid_prefix": prefix,
+        "is_active": 1,
+        "created_from_step": 1,
+    }).insert(ignore_permissions=True)
+    frappe.db.commit()
+
+    return {"success": True, "created": True, "tool": code,
+            "tool_name": name, "message": code + " added to the tool master."}
+
+
+def save_step_tools(item_code, **kwargs):
+    """POST /api/shop/step_tools/<item_code>
+
+    Body: {"step_no": 7,
+           "lines": [{"qty_per_piece": 2, "uom": "Nos",
+                      "tools": ["CD-0006", "CD-0007"]}, ...]}
+
+    Replaces the tool lines for that one step. Tools inside a line are
+    alternatives. Line numbers are assigned in the order given.
+    """
+    item_code = (item_code or "").strip()
+    if not item_code:
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False, "error": "Item code is required."}
+
+    try:
+        step_no = int(kwargs.get("step_no"))
+    except (TypeError, ValueError):
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False, "error": "step_no is required."}
+
+    lines = kwargs.get("lines")
+    if isinstance(lines, str):
+        import json
+        try:
+            lines = json.loads(lines)
+        except (TypeError, ValueError):
+            lines = None
+    if not isinstance(lines, list):
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False, "error": "lines must be a list."}
+
+    step = frappe.db.sql(
+        "select mes_process from " + ST
+        + " where parent = %s and step_no = %s limit 1",
+        (item_code, step_no), as_dict=True)
+    if not step:
+        frappe.local.response["http_status_code"] = 404
+        return {"success": False,
+                "error": "Step %d is not in this item's route." % step_no}
+
+    process_name = step[0]["mes_process"]
+    if not _shop_processes().get(process_name, (0, ""))[0]:
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False,
+                "error": "Step %d (%s) is not a CNC/VMC shop process."
+                         % (step_no, process_name)}
+
+    errors = []
+    cleaned = []
+
+    for index, line in enumerate(lines, start=1):
+        tools = line.get("tools") or []
+        if not isinstance(tools, list) or not tools:
+            errors.append("Line %d has no tool." % index)
+            continue
+
+        seen = []
+        for code in tools:
+            code = (code or "").strip()
+            if not code:
+                continue
+            if code in seen:
+                errors.append("Line %d lists %s twice." % (index, code))
+                continue
+            if not frappe.db.exists("MES Tool", code):
+                errors.append("%s is not in the tool master." % code)
+                continue
+            seen.append(code)
+
+        if not seen:
+            continue
+
+        try:
+            qty = float(line.get("qty_per_piece") or 0)
+        except (TypeError, ValueError):
+            errors.append("Line %d: tool life must be a number." % index)
+            continue
+        if qty < 0:
+            errors.append("Line %d: tool life cannot be negative." % index)
+            continue
+
+        cleaned.append({
+            "line_no": index,
+            "qty_per_piece": qty,
+            # The unit belongs to the tool, not the line, so
+            # it is read from the master and not the request.
+            "uom": (frappe.db.get_value(
+                "MES Tool", seen[0], "life_unit") or "")[:20],
+            "tools": seen,
+        })
+
+    if errors:
+        frappe.local.response["http_status_code"] = 400
+        return {"success": False, "status": "INVALID_TOOL_LINES",
+                "errors": errors}
+
+    # Line numbers are positional, so the simplest correct update is to
+    # clear this step's lines and write the ones submitted.
+    frappe.db.sql("delete from " + IPT
+                  + " where item_code = %s and step_no = %s",
+                  (item_code, step_no))
+
+    written = 0
+    for line in cleaned:
+        for code in line["tools"]:
+            frappe.get_doc({
+                "doctype": "MES Item Process Tool",
+                "item_code": item_code,
+                "step_no": step_no,
+                "process_name": process_name,
+                "line_no": line["line_no"],
+                "tool": code,
+                "qty_per_piece": line["qty_per_piece"],
+                "uom": line["uom"],
+            }).insert(ignore_permissions=True)
+            written += 1
+
+    frappe.db.commit()
+
+    return {"success": True, "item_code": item_code, "step_no": step_no,
+            "lines": cleaned, "rows": written,
+            "message": "%d tool line%s saved." % (len(cleaned),
+                                                  "" if len(cleaned) == 1 else "s")}
 
 
 @frappe.whitelist()
