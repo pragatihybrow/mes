@@ -18,10 +18,13 @@ puts the two side by side against the same operation.
 
 import frappe
 
+from mes.bom_master import ROUTE_STEPS
+from mes.shop_masters import WORKSTATIONS
+
 ITEM = "NAOTR0000465"
 RM = ITEM + "-RM"
 QTY = 5
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 IPM = "`tabMES Item Process Machine`"
 IPT = "`tabMES Item Process Tool`"
 GENERAL_WS = "General Shop"
@@ -83,7 +86,7 @@ def _main_machine(item_code, step_no):
     rows = frappe.db.sql(
         "select p.machine, coalesce(mc.machine_name, '') as machine_name"
         " from " + IPM + " p"
-        " left join `tabMES Machine` mc on mc.name = p.machine"
+        " left join " + WORKSTATIONS + " mc on mc.name = p.machine"
         " where p.item_code = %s and p.step_no = %s and p.is_main = 1"
         " limit 1", (item_code, step_no), as_dict=True)
     return rows[0] if rows else None
@@ -309,7 +312,7 @@ def read(work_order=None):
             " coalesce(mc.machine_name, '') as machine_name,"
             " coalesce(p.observed_runs, 0) as runs"
             " from " + IPM + " p"
-            " left join `tabMES Machine` mc on mc.name = p.machine"
+            " left join " + WORKSTATIONS + " mc on mc.name = p.machine"
             " where p.item_code = %s and p.step_no = %s"
             " order by p.is_main desc, p.machine",
             (item_code, step["step_no"]), as_dict=True)

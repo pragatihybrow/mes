@@ -20,7 +20,8 @@ A blank in the history never overwrites a value already in the master.
 
 import frappe
 
-IT = "`tabMES Item`"
+from mes.item_master import EXTRA_FIELDS, ensure_custom_fields, get_item
+
 
 SQL = """
 select jc.child_code       as item_code,
@@ -65,11 +66,7 @@ def run(apply=0, limit_report=15):
     apply = int(apply)
     limit_report = int(limit_report)
 
-    for field in ("cut_size", "material_source"):
-        if not frappe.db.has_column("MES Item", field):
-            print("  MES Item has no %s column." % field)
-            print("  Run mes.setup_item_cut_size.run first.")
-            return
+    ensure_custom_fields()
 
     cn = _connect()
     try:
@@ -122,8 +119,7 @@ def run(apply=0, limit_report=15):
     changes = []
 
     for code, v in sorted(latest.items()):
-        before = frappe.db.get_value(
-            "MES Item", code, ["material", "cut_size"], as_dict=True)
+        before = get_item(code)
         if before is None:
             no_item += 1
             continue
@@ -150,8 +146,9 @@ def run(apply=0, limit_report=15):
 
         if payload and apply:
             payload["material_source"] = v["job_card_no"]
-            frappe.db.set_value("MES Item", code, payload,
-                                update_modified=False)
+            frappe.db.set_value(
+                "Item", code, {EXTRA_FIELDS[k]: v for k, v in payload.items()},
+                update_modified=False)
 
     if apply:
         frappe.db.commit()
@@ -199,12 +196,9 @@ def run(apply=0, limit_report=15):
 
 
 def report(item_code):
-    row = frappe.db.get_value(
-        "MES Item", item_code,
-        ["item_code", "material", "size", "cut_size", "material_source"],
-        as_dict=True)
+    row = get_item(item_code)
     if not row:
-        print("  no MES Item %s" % item_code)
+        print("  no Item %s" % item_code)
         return
-    for k, v in row.items():
-        print("  %-18s %r" % (k, v))
+    for k in ("item_code", "material", "size", "cut_size", "material_source"):
+        print("  %-18s %r" % (k, row.get(k)))

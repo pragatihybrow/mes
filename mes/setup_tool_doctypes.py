@@ -56,7 +56,7 @@ ITEM_PROCESS_TOOL = {
     "naming_rule": "Expression",
     "fields": [
         {"fieldname": "item_code", "fieldtype": "Link", "label": "Item",
-         "options": "MES Item", "reqd": 1, "in_list_view": 1},
+         "options": "Item", "reqd": 1, "in_list_view": 1},
         {"fieldname": "step_no", "fieldtype": "Int", "label": "Step No",
          "reqd": 1, "in_list_view": 1},
         {"fieldname": "process_name", "fieldtype": "Data", "label": "Process",

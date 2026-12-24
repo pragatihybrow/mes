@@ -11,10 +11,13 @@ the main and alternate machines, and the tool lines.
 
 import frappe
 
-ST = "`tabMES Item Process Route Step`"
+from mes.bom_master import ROUTE_STEPS
+from mes.shop_masters import WORKSTATIONS
+
+ST = ROUTE_STEPS
 IPM = "`tabMES Item Process Machine`"
 IPT = "`tabMES Item Process Tool`"
-MC = "`tabMES Machine`"
+MC = WORKSTATIONS
 
 
 def wo_list(limit=100, **kwargs):

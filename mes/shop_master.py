@@ -119,6 +119,11 @@ def step_times(item_code, **kwargs):
                               "tool_name": t["tool_name"],
                               "life_unit": t["life_unit"]})
 
+    # Operation time lives on BOM Operation; the step name is that row's name.
+    operations = {o.name: o for o in frappe.db.sql(
+        "select name, time_in_mins, workstation from `tabBOM Operation`"
+        " where name in %s", (tuple(r["name"] for r in rows),), as_dict=True)}
+
     shop = _shop_processes()
     steps = []
     for r in rows:
@@ -287,19 +292,22 @@ def save_step_times(item_code, **kwargs):
         # Flag only what actually changed. Correcting a cycle time
         # must not also freeze the setup minutes against imports.
         before = frappe.db.get_value(
-            "MES Item Process Route Step", name,
-            ["cycle_seconds", "load_unload_seconds", "setup_minutes"],
-            as_dict=True) or {}
-        if (int(before.get("cycle_seconds") or 0) != cycle
-                or int(before.get("load_unload_seconds") or 0) != load):
+            "BOM Operation", name,
+            ["custom_cycle_seconds", "custom_load_unload_seconds",
+             "custom_setup_minutes"], as_dict=True) or {}
+        if (int(before.get("custom_cycle_seconds") or 0) != cycle
+                or int(before.get("custom_load_unload_seconds") or 0) != load):
             payload["times_set_by_user"] = 1
         if "setup_minutes" in extra and (
-                int(before.get("setup_minutes") or 0)
+                int(before.get("custom_setup_minutes") or 0)
                 != int(extra["setup_minutes"])):
             payload["setup_set_by_user"] = 1
 
-        frappe.db.set_value("MES Item Process Route Step", name, payload,
-                            update_modified=False)
+        values = {"custom_" + k: v for k, v in payload.items()}
+        if cycle or load:
+            # ERPNext schedules and costs from time_in_mins.
+            values["time_in_mins"] = (cycle + load) / 60.0
+        frappe.db.set_value("BOM Operation", name, values, update_modified=False)
 
     frappe.db.commit()
 

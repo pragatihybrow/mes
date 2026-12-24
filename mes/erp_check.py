@@ -51,8 +51,8 @@ def run():
         print("      %s" % w["name"])
 
     print("\n  for comparison, what MES holds:")
-    print("      MES Process               %d" % _count("MES Process"))
-    print("      MES Machine               %d" % _count("MES Machine"))
-    print("      MES Item                  %d" % _count("MES Item"))
+    print("      Operation                 %d" % _count("Operation"))
+    print("      Workstation               %d" % _count("Workstation"))
+    print("      Item                      %d" % _count("Item"))
     print("      MES Item Process Route    %d" % _count("MES Item Process Route"))
     print("      MES Tool                  %d" % _count("MES Tool"))

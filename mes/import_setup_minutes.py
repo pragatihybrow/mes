@@ -41,8 +41,11 @@ How a run becomes a master value:
 
 import frappe
 
-PR = "`tabMES Process`"
-ST = "`tabMES Item Process Route Step`"
+from mes.bom_master import ROUTE_STEPS
+from mes.shop_masters import OPERATIONS
+
+PR = OPERATIONS
+ST = ROUTE_STEPS
 
 # A median setup beyond this many minutes is reported rather than trusted.
 # Eight hours of setup is possible on a large job but is worth a look.
@@ -90,9 +93,9 @@ def run(apply=0, min_runs=1, limit_items=0):
     min_runs = int(min_runs)
     limit_items = int(limit_items)
 
-    if not frappe.db.has_column("MES Item Process Route Step", "setup_minutes"):
-        print("  setup_minutes is not on MES Item Process Route Step.")
-        print("  Run mes.setup_shop_fields2.run first.")
+    if not frappe.db.has_column("BOM Operation", "custom_setup_minutes"):
+        print("  custom_setup_minutes is not on BOM Operation.")
+        print("  Run bench migrate first.")
         return
 
     shop = {r.process_name for r in frappe.db.sql(
@@ -160,8 +163,8 @@ def run(apply=0, min_runs=1, limit_items=0):
                 continue
             if apply:
                 frappe.db.set_value(
-                    "MES Item Process Route Step", s.name,
-                    "setup_minutes", value, update_modified=False)
+                    "BOM Operation", s.name,
+                    "custom_setup_minutes", value, update_modified=False)
             written += 1
 
     if apply:

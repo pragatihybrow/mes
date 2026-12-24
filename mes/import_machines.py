@@ -34,10 +34,12 @@ Rules applied:
 
 import frappe
 
+from mes.bom_master import ROUTE_STEPS
+
 from mes.shop_masters import OPERATIONS, create_workstation
 
 PR = OPERATIONS
-ST = "`tabMES Item Process Route Step`"
+ST = ROUTE_STEPS
 
 MACHINES_SQL = """
 select machine_no, machine_id,

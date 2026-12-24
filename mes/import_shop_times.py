@@ -124,10 +124,12 @@ def run(apply=0, min_runs=1):
             continue
 
         for s in steps:
-            frappe.db.set_value("MES Item Process Route Step", s["name"], {
-                "cycle_seconds": int(m["cycle_sec"] or 0),
-                "load_unload_seconds": int(m["load_sec"] or 0),
-            }, update_modified=False)
+            cycle, load = int(m["cycle_sec"] or 0), int(m["load_sec"] or 0)
+            values = {"custom_cycle_seconds": cycle, "custom_load_unload_seconds": load}
+            if cycle or load:
+                values["time_in_mins"] = (cycle + load) / 60.0
+            frappe.db.set_value("BOM Operation", s["name"], values,
+                                update_modified=False)
             written += 1
 
     if apply and written:

@@ -28,6 +28,8 @@ SHOP_FIELDS = {
     "tool_change_every_pcs": ("custom_tool_change_every_pcs", "Int", "Tool Change Every (Pcs)"),
     "tool_change_every_min": ("custom_tool_change_every_min", "Int", "Tool Change Every (Min)"),
     "fixture": ("custom_fixture", "Data", "Fixture"),
+    "times_set_by_user": ("custom_times_set_by_user", "Check", "Times Set By User"),
+    "setup_set_by_user": ("custom_setup_set_by_user", "Check", "Setup Set By User"),
 }
 
 

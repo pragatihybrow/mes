@@ -69,7 +69,6 @@ function isShopStep(stepNo) {
     return !!(s && s.is_shop_process);
 }
 
-<<<<<<< HEAD
 function machineLabel(id, name) {
     return name && name !== id ? id + " - " + name : id;
 }
@@ -112,7 +111,8 @@ function stepDetails(stepNo) {
         ["Fixture", show(s.fixture)],
         ["Plan With", show(s.plan_with)]
     ];
-=======
+}
+
 function shortTime(total) {
     const n = Number(total) || 0;
     const m = Math.floor(n / 60);
@@ -120,7 +120,6 @@ function shortTime(total) {
     if (m && s) return m + "m " + s + "s";
     if (m) return m + "m";
     return s + "s";
->>>>>>> nmtg-upstream/main
 }
 
 function shopSummary(stepNo) {

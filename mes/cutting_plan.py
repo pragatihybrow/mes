@@ -15,8 +15,10 @@ a cancelled batch does not count.
 
 import frappe
 
+from mes.item_master import ITEMS
+
 WO = "`tabWork Order`"
-MI = "`tabMES Item`"
+MI = ITEMS
 JC = "`tabMES Job Card`"
 JCI = "`tabMES Job Card Item`"
 CB = "`tabMES Cutting Batch`"
@@ -50,7 +52,7 @@ def _work_order_rows():
         " w.planned_start_date as job_card_date,"
         " 'Work Order' as source"
         " from " + WO + " w"
-        " left join " + MI + " mi on mi.name = w.production_item"
+        " left join " + MI + " mi on mi.item_code = w.production_item"
         " where w.docstatus = 1"
         "   and coalesce(w.status, '') not in"
         "       ('Completed', 'Stopped', 'Closed', 'Cancelled')",

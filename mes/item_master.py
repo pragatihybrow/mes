@@ -23,7 +23,8 @@ ITEMS = (
     "(select name as item_code, item_name as item_description,"
     " coalesce(nullif(custom_mes_item_type, ''), '" + DEFAULT_ITEM_TYPE + "') as item_type,"
     " custom_make_default as make_default, custom_material as material,"
-    " custom_size as size, custom_part_name as part_name"
+    " custom_size as size, custom_part_name as part_name,"
+    " custom_cut_size as cut_size, custom_material_source as material_source"
     " from `tabItem`)"
 )
 
@@ -34,6 +35,8 @@ EXTRA_FIELDS = {
     "material": "custom_material",
     "size": "custom_size",
     "part_name": "custom_part_name",
+    "cut_size": "custom_cut_size",
+    "material_source": "custom_material_source",
 }
 
 
@@ -54,6 +57,10 @@ def ensure_custom_fields():
          "label": "MES Size", "insert_after": "custom_material"},
         {"fieldname": "custom_part_name", "fieldtype": "Data",
          "label": "MES Part Name", "insert_after": "custom_size"},
+        {"fieldname": "custom_cut_size", "fieldtype": "Data",
+         "label": "MES Cut Size", "insert_after": "custom_part_name"},
+        {"fieldname": "custom_material_source", "fieldtype": "Data", "read_only": 1,
+         "label": "MES Material Source", "insert_after": "custom_cut_size"},
     ]}, update=True)
 
 
@@ -124,9 +131,10 @@ def migrate_mes_items(dry_run=1):
     """
     dry_run = int(dry_run)
     ensure_custom_fields()
+    columns = ["item_code", "item_description"] + [
+        f for f in EXTRA_FIELDS if frappe.db.has_column("MES Item", f)]
     rows = frappe.db.sql(
-        "select item_code, item_description, item_type, make_default, material,"
-        " size, part_name from `tabMES Item`", as_dict=True)
+        "select " + ", ".join(columns) + " from `tabMES Item`", as_dict=True)
 
     report = {"total": len(rows), "filled": 0, "unchanged": 0, "to_create": 0,
               "created": 0, "failed": []}
